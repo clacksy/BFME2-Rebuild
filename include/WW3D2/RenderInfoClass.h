@@ -7,8 +7,8 @@
 // 0x00142DF0 pops: it releases the last entry) ; the destructor 0x00142FE0 pops every material pass and then destroys
 // that vector. Push_Material_Pass 0x00142BA0 refuses at 31 entries (counting the refusal in +0xB4).
 // Zero Hour's members: Camera, fog_scale, fog_start, fog_end, alphaOverride, materialPassAlphaOverride,
-// materialPassEmissiveOverride, light_environment, Texture_Projector: retail has three more floats after fog_end
-// (names structural: unknown_10/14/18), so the BFME 2 order is fog_scale..unknown_18, then the three overrides.
+// materialPassEmissiveOverride, light_environment, Texture_Projector. Retail has three more floats, constructed as one
+// vector between fog_scale and fog_start (the constructor's store order only matches with that shape).
 // SIZE 0x148.
 #pragma once
 #ifndef BFME2_RENDERINFOCLASS_H
@@ -16,6 +16,7 @@
 
 #include "WWLib/RefCountClass.h"
 #include <vector>
+#include "WWMath/Vector3.h"
 
 class CameraClass;
 class MaterialPassClass;
@@ -49,11 +50,9 @@ public:
 
 	CameraClass &Camera;										// +0x00
 	float fog_scale;											// +0x04
-	float fog_start;											// +0x08
-	float fog_end;												// +0x0C
-	float unknown_10;											// +0x10 (structural name)
-	float unknown_14;											// +0x14
-	float unknown_18;											// +0x18
+	Vector3 unknown_08;											// +0x08 (structural name; built as one vector)
+	float fog_start;											// +0x14
+	float fog_end;												// +0x18
 	float alphaOverride;										// +0x1C
 	float materialPassAlphaOverride;							// +0x20
 	float materialPassEmissiveOverride;							// +0x24

@@ -76,19 +76,17 @@ RenderInfoClass::RINFO_OVERRIDE_FLAGS &RenderInfoClass::Current_Override_Flags(v
 RenderInfoClass::RenderInfoClass(CameraClass &cam) :
 	Camera(cam),
 	fog_scale(0.0f),
+	unknown_08(0.0f, 0.0f, 0.0f),
 	fog_start(0.0f),
 	fog_end(0.0f),
-	unknown_10(0.0f),
-	unknown_14(0.0f),
-	unknown_18(0.0f),
-	alphaOverride(1.0f),
-	materialPassAlphaOverride(1.0f),
-	materialPassEmissiveOverride(1.0f),
 	light_environment(NULL),
-	Texture_Projector(NULL),
 	AdditionalMaterialPassCount(0),
 	RejectedMaterialPasses(0),
-	OverrideFlagLevel(0)
+	OverrideFlagLevel(0),
+	Texture_Projector(NULL),
+	alphaOverride(1.0f),
+	materialPassAlphaOverride(1.0f),
+	materialPassEmissiveOverride(1.0f)
 {
 	// Need to have one entry in the override flags stack, initialize it to default values.
 	OverrideFlag[OverrideFlagLevel] = RINFO_OVERRIDE_DEFAULT;
