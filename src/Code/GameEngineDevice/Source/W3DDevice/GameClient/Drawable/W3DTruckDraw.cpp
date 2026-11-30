@@ -5,6 +5,7 @@
 // Extents and edges are hypotheses; byte verification alone does not establish original TU boundaries.
 // Edges: left=rests-on:name+veto right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:cohesion
+// Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "Common/NameKeyGenerator.h"
 #include "GameClient/W3DTruckDraw.h"
 #include "GameLogic/Module/W3DTruckDrawModuleData.h"
@@ -51,6 +52,14 @@ const char *W3DTruckDraw::GetSnapshotName() const
 // FUNCTION: BFME2 0x000CB8CB size=3766 name=?updateBones@W3DTruckDraw@@IAEXXZ evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x000CC781 size=32 name=?setHidden@W3DTruckDraw@@UAEX_N@Z evidence=N:ledger tier=A
+void W3DTruckDraw::setHidden(Bool hidden)
+{
+	W3DScriptedModelDraw::setHidden(hidden);
+	if (hidden)
+	{
+		enableEmitters(false);
+	}
+}
 
 // FUNCTION: BFME2 0x000CC7A1 size=109 name=?onRenderObjRecreated@W3DTruckDraw@@UAEXXZ evidence=N:ledger tier=A
 

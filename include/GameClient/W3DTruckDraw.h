@@ -27,6 +27,8 @@ protected:
 	virtual void loadPostProcess();											// 1: 0x000CDE47
 	virtual const char *GetSnapshotName() const;							// 2: 0x000CB5BD
 	virtual void xfer(Xfer *xfer);											// 3: 0x000CB14E
+
+	void enableEmitters(Bool enable);
 };
 
 #endif
