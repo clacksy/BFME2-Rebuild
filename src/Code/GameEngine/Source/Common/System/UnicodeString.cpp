@@ -353,11 +353,6 @@ void Region3D::expandBy(const Coord3D &point)
 // FUNCTION: BFME2 0x0000659E size=26 name=??0AsciiString@@QAE@PBDHH@Z evidence=N:ledger tier=B hypothesis:K
 
 // FUNCTION: BFME2 0x000065B8 size=18 name=??4AsciiString@@QAEAAV0@PBD@Z evidence=N:ledger tier=B hypothesis:K
-AsciiString &AsciiString::operator=(const char *s)
-{
-	set(s);
-	return *this;
-}
 
 // FUNCTION: BFME2 0x000065CA size=30 name=??4AsciiString@@QAEAAV0@D@Z evidence=N:ledger tier=B hypothesis:K
 
