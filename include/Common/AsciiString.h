@@ -23,14 +23,20 @@ class AsciiString : public StringBase<char>
 {
 public:
 	AsciiString() {}
-	AsciiString(const char *s) : StringBase<char>(s) {}
+	AsciiString(const char *s) : StringBase<char>(s) { validate(); }
 	AsciiString(const AsciiString &that) : StringBase<char>(that) {}
 	AsciiString(const AsciiString &that, int first, int count) : StringBase<char>(that, first, count) {}
 	AsciiString(const UnicodeString &that);					// 0x00038250
 	// Inline: ordinary call sites call releaseBuffer<char> 0x00036410 directly;
 	// unwind funclets (6,403) call the out-of-line COMDAT ??1AsciiString, a
 	// `jmp releaseBuffer` that ICF folds at 0x0048BA39 (fold group F0048BA39).
-	~AsciiString() {}
+	~AsciiString() { validate(); }
+
+	// Empty in a release build, as in Zero Hour, whose text constructor and destructor call it too.
+	// The two calls cost the inliner a little each time one of those members is expanded: with them
+	// GameMessage::getCommandTypeAsAsciiString expands the text constructor in 168 of its 361 returns,
+	// as retail does, and in 213 without them.
+	void validate() const {}
 
 	operator const char *() const { return str(); }
 
