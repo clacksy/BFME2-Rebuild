@@ -354,7 +354,7 @@ public:
 protected:
   void doNamedAttackFollowWaypoints(Parameter *unit, const AsciiString &pathLabel);
   void doNamedFollowWaypointsExact(Parameter *unit, const AsciiString &pathLabel);
-  void doTeamFollowWaypointsExact(const AsciiString& teamName, Int waypointPathLabel, Bool asTeam);
+  void doTeamFollowWaypointsExact(const AsciiString& teamName, const AsciiString& waypointPathLabel, Bool asTeam);
 public:
   void bfmeLinkObjectsA70(void *oldOwnerName, void *newOwnerName);	// (map ledger name; hands the first player's assets to the second)
 public:
@@ -405,7 +405,7 @@ public:
   void doObjectRadarCreateEvent(Parameter *unitParm, void *eventType);
   void doTeamRadarCreateEvent(const AsciiString *teamName, void *eventType);
 public:
-  void doMilitaryCaption(Int briefing, Real duration);
+  void doMilitaryCaption(const AsciiString &briefing, Real duration);
 public:
   void doBuildUpgrade(const AsciiString &playerName, const AsciiString &upgradeName);	// 0x003BB163
 public:

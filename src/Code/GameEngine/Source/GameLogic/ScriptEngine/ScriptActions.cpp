@@ -1047,10 +1047,10 @@ void ScriptActions::doUnfreezeTime()
 }
 
 // FUNCTION: BFME2 0x003BBEF4 size=47 name=?doMilitaryCaption@ScriptActions@@QAEXHM@Z evidence=N:ledger tier=A
-void ScriptActions::doMilitaryCaption(Int briefing, Real duration)
+void ScriptActions::doMilitaryCaption(const AsciiString &briefing, Real duration)
 {
 	Int milliseconds = (Int)ActionsCRT::ceil(duration * 1000.0f);
-	TheInGameUI->militarySubtitle(*(const AsciiString *)briefing, milliseconds);
+	TheInGameUI->militarySubtitle(briefing, milliseconds);
 }
 
 // FUNCTION: BFME2 0x003BBF23 size=46 name=?Rva003BBF23Disable@ScriptActions@@QAEXPAVParameter@@_N@Z evidence=?:placeholder tier=A
@@ -2502,7 +2502,7 @@ void ScriptActions::doTeamAttackMoveFollowWaypoints(const AsciiString &teamName,
 }
 
 // FUNCTION: BFME2 0x003BF5FE size=288 name=?doTeamFollowWaypointsExact@ScriptActions@@IAEXABVAsciiString@@H_N@Z evidence=N:ledger tier=A
-void ScriptActions::doTeamFollowWaypointsExact(const AsciiString& teamName, Int waypointPathLabel, Bool asTeam)	// the map spells the second parameter Int; retail forwards it as the const AsciiString & it is
+void ScriptActions::doTeamFollowWaypointsExact(const AsciiString& teamName, const AsciiString& waypointPathLabel, Bool asTeam)
 {
 	Team *theTeam = TheScriptEngine->getTeamNamed( teamName , false);
 	if (!theTeam) {
@@ -2533,7 +2533,7 @@ void ScriptActions::doTeamFollowWaypointsExact(const AsciiString& teamName, Int 
 	pos.y /= count;
 	pos.z /= count;
 
-	Waypoint *way = TheTerrainLogic->getClosestWaypointOnPath( &pos, *(const AsciiString *)waypointPathLabel );
+	Waypoint *way = TheTerrainLogic->getClosestWaypointOnPath( &pos, waypointPathLabel );
 	if (!way) {
 		return;
 	}
@@ -5832,7 +5832,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doTeamAttackMoveFollowWaypoints(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0);
 		return;
 	case ScriptAction::TEAM_FOLLOW_WAYPOINTS_EXACT:
-		doTeamFollowWaypointsExact(pAction->getParameter(0)->getString(), (Int)&pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		doTeamFollowWaypointsExact(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
 		return;
 	case ScriptAction::NAMED_FOLLOW_WAYPOINTS_EXACT:
 		doNamedAttackFollowWaypoints(pAction->getParameter(0), pAction->getParameter(1)->getString());
@@ -6501,7 +6501,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doUnfreezeTime();
 		return;
 	case ScriptAction::SHOW_MILITARY_CAPTION:
-		doMilitaryCaption((Int)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		doMilitaryCaption(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
 		return;
 	case ScriptAction::SET_STOPPING_DISTANCE:
 		doSetStoppingDistance(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
@@ -6862,7 +6862,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		return;
 	case ScriptAction::TEAM_SPIN_FOR_SECONDS:
 	{
-		Int frames = (Int)ceilf(BfmeLogicFramesPerSecond * pAction->getParameter(1)->getReal());
+		Int frames = ceilf(BfmeLogicFramesPerSecond * pAction->getParameter(1)->getReal());
 		doTeamSpinForFramecount(pAction->getParameter(0)->getString(), frames);
 		return;
 	}
