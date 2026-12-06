@@ -584,7 +584,7 @@ __forceinline void DXWrapper::Set_Material_Inline(const VertexMaterialClass *mat
 
 __forceinline void DXWrapper::Set_Shader_Inline(const ShaderClass &shader)
 {
-	if (!ShaderClass::ShaderDirty && shader.Get_Bits() == render_state.shader.Get_Bits()) {
+	if (!ShaderClass::ShaderDirty && shader.ShaderBits == render_state.shader.ShaderBits) {
 		return;
 	}
 	render_state.shader = shader;

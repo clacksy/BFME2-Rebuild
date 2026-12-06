@@ -63,7 +63,7 @@ public:
 	enum ColorMaskType { COLOR_WRITE_DISABLE = 0, COLOR_WRITE_ENABLE };
 	enum DstBlendFuncType { DSTBLEND_ZERO = 0, DSTBLEND_ONE, DSTBLEND_SRC_COLOR, DSTBLEND_ONE_MINUS_SRC_COLOR, DSTBLEND_SRC_ALPHA, DSTBLEND_ONE_MINUS_SRC_ALPHA };
 	enum FogFuncType { FOG_DISABLE = 0, FOG_ENABLE, FOG_SCALE_FRAGMENT, FOG_WHITE };
-	enum PriGradientType { GRADIENT_DISABLE = 0, GRADIENT_MODULATE, GRADIENT_ADD, GRADIENT_BUMPENVMAP };
+	enum PriGradientType { GRADIENT_DISABLE = 0, GRADIENT_MODULATE, GRADIENT_ADD, GRADIENT_BUMPENVMAP, GRADIENT_BUMPENVMAPLUMINANCE, GRADIENT_MODULATE2X, GRADIENT_MAX };
 	enum SecGradientType { SECONDARY_GRADIENT_DISABLE = 0, SECONDARY_GRADIENT_ENABLE };
 	enum SrcBlendFuncType { SRCBLEND_ZERO = 0, SRCBLEND_ONE, SRCBLEND_SRC_ALPHA, SRCBLEND_ONE_MINUS_SRC_ALPHA };
 	enum TexturingType { TEXTURING_DISABLE = 0, TEXTURING_ENABLE };
@@ -152,6 +152,7 @@ private:
 	friend class W3dUtilityClass;
 	friend class MeshMatDescClass;
 	friend class MeshModelClass;
+	friend class LineGroupClass;	// Render sets the cull, gradient and texturing fields in place
 	void Set_Field(unsigned long mask, unsigned int shift, unsigned int value)
 	{
 		ShaderBits &= ~mask;
