@@ -9,12 +9,6 @@
 // Edges: left=unknown-rows right=unknown-rows; proof_first=false
 // Hypothesis rules: hypothesis:Z, hypothesis:name:Z
 // FUNCTION: BFME2 0x000B29D3 size=121 name=??0OBBoxClass@@QAE@ABVVector3@@0@Z evidence=N:ledger tier=B hypothesis:name:Z
-OBBoxClass::OBBoxClass(const Vector3 &center, const Vector3 &extent) :
-	Basis(1),
-	Center(center),
-	Extent(extent)
-{
-}
 
 // FUNCTION: BFME2 0x000B2A4C size=231 name=?Transform@OBBoxClass@@SAXABVMatrix3D@@ABV1@PAV1@@Z evidence=N:ledger tier=B hypothesis:Z
 void OBBoxClass::Transform(const Matrix3D &tm, const OBBoxClass &in, OBBoxClass *out)

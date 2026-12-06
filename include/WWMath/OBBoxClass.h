@@ -17,10 +17,10 @@ class OBBoxClass
 {
 public:
 	OBBoxClass() {}
-	OBBoxClass(const Vector3 &center, const Vector3 &extent);		// 0x000B29D3
+	OBBoxClass(const Vector3 &center, const Vector3 &extent) : Basis(1), Center(center), Extent(extent) { }
 	static void Transform(const Matrix3D &tm, const OBBoxClass &in, OBBoxClass *out);	// 0x000B2A4C
 	inline void Compute_Axis_Aligned_Extent(Vector3 *set_extent) const;	// 0x00719D10
-	void Compute_Point(float params[3], Vector3 *set_point) const;
+	inline void Compute_Point(float params[3], Vector3 *set_point) const;
 	float Project_To_Axis(const Vector3 &axis) const;
 
 	// Matrix3 (WWMath's 3x3): Collide(LineSegClass, OBBoxClass) 0x00714860 calls Matrix3::Transpose 0x00713ED0 on it.
@@ -42,6 +42,17 @@ inline void OBBoxClass::Compute_Axis_Aligned_Extent(Vector3 *set_extent) const
 	set_extent->X = WWMath::Fabs(Extent[0] * Basis[0][0]) + WWMath::Fabs(Extent[1] * Basis[0][1]) + WWMath::Fabs(Extent[2] * Basis[0][2]);
 	set_extent->Y = WWMath::Fabs(Extent[0] * Basis[1][0]) + WWMath::Fabs(Extent[1] * Basis[1][1]) + WWMath::Fabs(Extent[2] * Basis[1][2]);
 	set_extent->Z = WWMath::Fabs(Extent[0] * Basis[2][0]) + WWMath::Fabs(Extent[1] * Basis[2][1]) + WWMath::Fabs(Extent[2] * Basis[2][2]);
+}
+
+inline void OBBoxClass::Compute_Point(float params[3],Vector3 * set_point) const
+{
+	Vector3 point = Extent;
+	point.X *= params[0];
+	point.Y *= params[1];
+	point.Z *= params[2];
+
+	Matrix3::Rotate_Vector(Basis,point,set_point);
+	Vector3::Add(Center,*set_point,set_point);
 }
 
 #endif

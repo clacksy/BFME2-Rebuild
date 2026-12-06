@@ -89,4 +89,22 @@ private:
 // Matrix times column vector (0x00713F50).
 Vector3 operator*(const Matrix3 &A, const Vector3 &v);
 
+inline void Matrix3::Rotate_Vector(const Matrix3 & A,const Vector3 & in,Vector3 * out)
+{
+	Vector3 tmp;
+	Vector3 * v;
+
+	// check for aliased parameters
+	if (out == &in) {
+		tmp = in;
+		v = &tmp;
+	} else {
+		v = (Vector3 *)&in;
+	}
+
+	out->X = (A[0][0] * v->X + A[0][1] * v->Y + A[0][2] * v->Z);
+	out->Y = (A[1][0] * v->X + A[1][1] * v->Y + A[1][2] * v->Z);
+	out->Z = (A[2][0] * v->X + A[2][1] * v->Y + A[2][2] * v->Z);
+}
+
 #endif

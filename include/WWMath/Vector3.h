@@ -27,6 +27,7 @@ public:
 	static Real Sin(Real val);		// inline x87 (WWMath/wwmath.h); out-of-line copy 0x000659C5
 	static Real Cos(Real val);		// inline x87 (WWMath/wwmath.h)
 	static Real Acos(Real val);		// inline (WWMath/wwmath.h)
+	static Real Asin(Real val);		// inline (WWMath/wwmath.h)
 	static Real Sqrt(Real val);		// inline x87 (WWMath/wwmath.h); out-of-line copy 0x000659D4
 	static Real Max(Real a, Real b);								// 0x00154A60 (comdat copy in render2dsentence)
 	static Real Min(Real a, Real b);								// 0x00154A80
@@ -104,9 +105,9 @@ public:
 	static __forceinline Real Dot_Product(const Vector3 &a, const Vector3 &b) { return a.X * b.X + a.Y * b.Y + a.Z * b.Z; }
 	static void Cross_Product(const Vector3 &a, const Vector3 &b, Vector3 *result)
 	{
-		result->X = a.Y * b.Z - a.Z * b.Y;
-		result->Y = a.Z * b.X - a.X * b.Z;
-		result->Z = a.X * b.Y - a.Y * b.X;
+		result->X = (a.Y * b.Z - a.Z * b.Y);
+		result->Y = (a.Z * b.X - a.X * b.Z);
+		result->Z = (a.X * b.Y - a.Y * b.X);
 	}
 	// WWMath vector3.h (Zero Hour's text); retail's out-of-line copy is 0x000D46CE (W3DRoadBuffer's unit).
 	static WWINLINE Real Cross_Product_Z(const Vector3 &a, const Vector3 &b) { return a.X * b.Y - a.Y * b.X; }

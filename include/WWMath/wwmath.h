@@ -92,6 +92,11 @@ WWINLINE float WWMath::Acos(float val)
 	return (float)acos(val);
 }
 
+WWINLINE float WWMath::Asin(float val)
+{
+	return (float)asin(val);
+}
+
 // ----------------------------------------------------------------------------
 // Floor
 // ----------------------------------------------------------------------------
