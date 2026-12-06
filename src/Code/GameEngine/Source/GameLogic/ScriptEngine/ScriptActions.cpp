@@ -66,6 +66,9 @@ Int Rva002AA497Compare(const Object *a, const Object *b);	// 0x002AA497 (the map
 #include "GameClient/InGameUI.h"
 #include "GameClient/Display.h"
 #include "GameClient/View.h"
+#include "GameClient/W3DShaderManager.h"
+#include "Common/GameEngine.h"
+#include "GameLogic/ScriptAction.h"
 #include "GameClient/CameraMarker.h"
 #include "Common/GlobalData.h"
 #include "GameClient/LivingWorld.h"
@@ -159,6 +162,10 @@ Bool isLocalGameOver(void)
 }
 
 // FUNCTION: BFME2 0x003BA938 size=11 name=?rva003BA938@@YGXABVAsciiString@@_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
+void ScriptActions::doDebugMessage(const AsciiString &msg, Bool pause)
+{
+	TheScriptEngine->AppendDebugMessage(msg, pause);
+}
 
 // FUNCTION: BFME2 0x003BA943 size=44 name=?rva003BA943@ScriptActions@@IAEXPAVParameter@@_N@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
@@ -1291,8 +1298,16 @@ void ScriptActions::doDestroyAllContained(Parameter *unitParameter, Int damageTy
 }
 
 // FUNCTION: BFME2 0x003BC466 size=10 name=?Rva003BC466RadarForceOn@@YAXXZ evidence=?:placeholder tier=A
+void ScriptActions::doRadarForceEnable()
+{
+	TheRadar->forceOn(true);
+}
 
 // FUNCTION: BFME2 0x003BC470 size=10 name=?Rva003BC470RadarRevertNormal@@YAXXZ evidence=?:placeholder tier=A
+void ScriptActions::doRadarRevertNormal()
+{
+	TheRadar->forceOn(false);
+}
 
 // FUNCTION: BFME2 0x003BC47A size=49 name=?doScreenShake@ScriptActions@@QAEXH@Z evidence=N:ledger tier=A
 void ScriptActions::doScreenShake(Int intensity)
@@ -1357,6 +1372,10 @@ void ScriptActions::doSoundRestoreAllVolumeOverrides(void)
 }
 
 // FUNCTION: BFME2 0x003BC577 size=11 name=?rva003BC577@Rva003BC577@@QAEXABVAsciiString@@PAVCoord3D@@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+void ScriptActions::doSetToppleDirection(const AsciiString &unitName, const Coord3D *dir)
+{
+	TheScriptEngine->setToppleDirection(unitName, dir);
+}
 
 // FUNCTION: BFME2 0x003BC582 size=76 name=?Rva003BC582Set@ScriptActions@@QAEXABVAsciiString@@H@Z evidence=?:placeholder tier=A
 
@@ -5744,5 +5763,1700 @@ void ScriptActions::doTeamGuardInTunnelNetwork(const AsciiString &teamName)
 
 // FUNCTION: BFME2 0x003CA418 size=166 name=?rva003CA418@ScriptActions@@IAEXABVAsciiString@@H0@Z evidence=?:placeholder tier=B hypothesis:cohesion
 
+void Rva004E400DEnable(void);
+
+// BFME II emptied Zero Hour's skirmish build helpers. executeAction still calls them, and the calls compile away.
+inline void ScriptActions::doBuildBuilding(const AsciiString &buildingType)
+{
+}
+
+inline void ScriptActions::doBuildSupplyCenter(const AsciiString &player, const AsciiString &buildingType, Int cash)
+{
+}
+
+inline void ScriptActions::doBuildBaseDefense(Bool flank)
+{
+}
+
+inline void ScriptActions::doBuildBaseStructure(const AsciiString &buildingType, Bool flank)
+{
+}
+
 // FUNCTION: BFME2 0x003CA4BE size=18589 name=?executeAction@ScriptActions@@UAEXPAVScriptAction@@@Z evidence=N:ledger tier=B hypothesis:cohesion
+void ScriptActions::executeAction(ScriptAction *pAction)
+{
+	if (!pAction->isEnabled())
+		return;
+	switch (pAction->getActionType())
+	{
+	case ScriptAction::BUILD_BUILDING_ON_FOUNDATION:
+		doBuildBuildingOnFoundation(pAction->getParameter(0)->getString(), *(const AsciiString *)pAction->getParameter(1));
+		return;
+	case ScriptAction::DEBUG_MESSAGE_BOX:
+		doDebugMessage(pAction->getParameter(0)->getString(), true);
+		return;
+	case ScriptAction::DEBUG_STRING:
+		doDebugMessage(pAction->getParameter(0)->getString(), false);
+		return;
+	case ScriptAction::DAMAGE_MEMBERS_OF_TEAM:
+		doDamageTeamMembers(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::MOVE_TEAM_TO:
+		Rva003BEA10Do(&pAction->getParameter(0)->getString(), (void *)&pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::ATTACK_MOVE_TEAM_TO:
+		Rva003BEB01Do(&pAction->getParameter(0)->getString(), (void *)&pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::ATTACK_MOVE_TEAM_TO_NAMED_OBJECT:
+		rva003C7914(pAction->getParameter(0)->getString(), pAction->getParameter(1));
+		return;
+	case ScriptAction::MOVE_TEAM_HOME:
+		Rva003BEBD6Do(&pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::MOVE_NAMED_UNIT_TO:
+		Rva003C7A30Do(pAction->getParameter(0), (Int)&pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::ATTACK_MOVE_NAMED_UNIT_TO:
+		Rva003C7AF3Do(pAction->getParameter(0), (Int)&pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_SET_STATE:
+		doSetTeamState(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_SET_CUSTOM_STATE:
+		doTeamSetFlagByName(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_FOLLOW_WAYPOINTS:
+		doTeamFollowWaypoints(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_ATTACK_MOVE_FOLLOW_WAYPOINTS:
+		doTeamAttackMoveFollowWaypoints(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_FOLLOW_WAYPOINTS_EXACT:
+		doTeamFollowWaypointsExact(pAction->getParameter(0)->getString(), (Int)&pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::NAMED_FOLLOW_WAYPOINTS_EXACT:
+		doNamedAttackFollowWaypoints(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::SKIRMISH_FOLLOW_APPROACH_PATH:
+		doTeamFollowSkirmishApproachPath(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::SKIRMISH_MOVE_TO_APPROACH_PATH:
+		doTeamMoveToSkirmishApproachPath(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::CREATE_REINFORCEMENT_TEAM:
+		doCreateReinforcements(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), false);
+		return;
+	case ScriptAction::CREATE_REINFORCEMENT_TEAM_AT_UNIT_POSITION:
+		doCreateReinforcements(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), true);
+		return;
+	case ScriptAction::UNIT_SET_TEAM:
+		doNamedSetTeam(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::SKIRMISH_BUILD_BUILDING:
+		doBuildBuilding(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AI_PLAYER_BUILD_SUPPLY_CENTER:
+		doBuildSupplyCenter(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::AI_PLAYER_BUILD_UPGRADE:
+		doBuildUpgrade(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::SKIRMISH_BUILD_BASE_DEFENSE_FRONT:
+		doBuildBaseDefense(false);
+		return;
+	case ScriptAction::SKIRMISH_BUILD_BASE_DEFENSE_FLANK:
+		doBuildBaseDefense(true);
+		return;
+	case ScriptAction::SKIRMISH_BUILD_STRUCTURE_FRONT:
+		doBuildBaseStructure(pAction->getParameter(0)->getString(), false);
+		return;
+	case ScriptAction::SKIRMISH_BUILD_STRUCTURE_FLANK:
+		doBuildBaseStructure(pAction->getParameter(0)->getString(), true);
+		return;
+	case ScriptAction::GIVE_PLAYER_UPGRADE:
+		doPlayerGrantUpgrade(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::RECRUIT_TEAM:
+		Rva003BF9FADo(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), AsciiString::TheEmptyString);
+		return;
+	case ScriptAction::RECRUIT_TEAM_AT_TEAM:
+		Rva003BF9FADo(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::PLAY_SOUND_EFFECT:
+		doPlaySoundEffect(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AUDIO_FADE_VOLUME:
+		doAudioSetVolumeEnvelope(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), pAction->getParameter(4)->getReal());
+		return;
+	case ScriptAction::AUDIO_MAKE_SOUND_IMMUNE_TO_FADE:
+		doExcludeAudioEventFromVolumeEnvelope(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AUDIO_MAKE_SOUND_SUBJECT_TO_FADE:
+		doIncludeAudioEventInVolumeEnvelope(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AUDIO_MAKE_ALL_SOUNDS_SUBJECT_TO_FADE:
+		doSoundClearEnvelopeExclusions();
+		return;
+	case ScriptAction::DIM_WORLD_LIGHTS:
+		doDisplayEffect4(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::RESTORE_WORLD_LIGHTS:
+		doDisplayEffect1(pAction->getParameter(0)->getReal());
+		return;
+	case ScriptAction::MOVE_CAMERA_TO:
+		doMoveCameraTo(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), pAction->getParameter(4)->getReal());
+		return;
+	case ScriptAction::SETUP_CAMERA:
+		doSetupCamera(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::ZOOM_CAMERA:
+		doZoomCamera(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::FOCAL_LENGTH_CAMERA:
+		doPitchCameraVariant(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::PITCH_CAMERA:
+		doPitchCamera(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::ROLL_CAMERA:
+		doPitchCameraDegrees(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::CAMERA_FOLLOW_NAMED:
+	{
+		Bool snap = pAction->getParameter(1) && pAction->getParameter(1)->getInt() != 0;
+		doCameraTetherNamed(pAction->getParameter(0), snap, pAction->getParameter(2)->getReal());
+		return;
+	}
+	case ScriptAction::CAMERA_STOP_FOLLOW:
+		doStopCameraFollowUnit();
+		return;
+	case ScriptAction::OVERSIZE_TERRAIN:
+		doCameraNudge((Parameter *)pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::CAMERA_MOD_LOOK_TOWARD:
+		doModCameraLookToward(&pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::CAMERA_MOD_FINAL_LOOK_TOWARD:
+		doModCameraFinalLookToward(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::MOVE_CAMERA_ALONG_SPLINE_PATH:
+		doMoveCameraAlongWaypointPath(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), pAction->getParameter(4)->getReal(), pAction->getParameter(5)->getReal(), 0);
+		return;
+	case ScriptAction::MOVE_CAMERA_LOCATOR_ALONG_SPLINE_PATH:
+		doMoveCameraAlongWaypointPath(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), pAction->getParameter(4)->getReal(), pAction->getParameter(5)->getReal(), 1);
+		return;
+	case ScriptAction::MOVE_CAMERA_BY_ANIMATION:
+		doMoveCameraByAnimation(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::ROTATE_CAMERA:
+		doRotateCamera(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::ROTATE_CAMERA_TO_ANGLE:
+		doRotateCameraToAngle(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::ROTATE_CAMERA_LOCKED:
+		doRotateCameraStopAtEnd(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::CAMERA_LOOK_TOWARD_OBJECT:
+		doRotateCameraTowardObject(pAction->getParameter(0), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), pAction->getParameter(4)->getReal(), pAction->getParameter(5)->getReal());
+		return;
+	case ScriptAction::CAMERA_LOOK_TOWARD_WAYPOINT:
+		doRotateCameraTowardWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), pAction->getParameter(4)->getInt() != 0);
+		return;
+	case ScriptAction::RESET_CAMERA:
+		doResetCamera(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::MOVE_CAMERA_TO_SELECTION:
+		doModCameraMoveToSelection();
+		return;
+	case ScriptAction::CAMERA_MOD_FREEZE_TIME:
+		TheTacticalView->cameraModFreezeTime();
+		return;
+	case ScriptAction::CAMERA_MOD_FREEZE_ANGLE:
+		TheTacticalView->cameraModFreezeAngle();
+		return;
+	case ScriptAction::CAMERA_MOD_SET_FINAL_ZOOM:
+		TheTacticalView->cameraModFinalZoom(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::CAMERA_MOD_SET_FINAL_PITCH:
+		TheTacticalView->cameraModFinalPitch(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::CAMERA_MOD_SET_FINAL_SPEED_MULTIPLIER:
+		TheTacticalView->cameraModFinalTimeMultiplier(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::CAMERA_MOD_SET_ROLLING_AVERAGE:
+		TheTacticalView->cameraModRollingAverage(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::SET_VISUAL_SPEED_MULTIPLIER:
+		TheTacticalView->setTimeMultiplier(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::SUSPEND_BACKGROUND_SOUNDS:
+		TheAudio->pauseAudio(2, 1, 1);
+		return;
+	case ScriptAction::RESUME_BACKGROUND_SOUNDS:
+		TheAudio->resumeAudio(2, 1, 1);
+		return;
+	case ScriptAction::PLAY_SOUND_EFFECT_AT:
+		doPlaySoundEffectAt(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAY_SOUND_EFFECT_AT_TEAM:
+		doPlaySoundEffectAtTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::SET_CAMERA_CLIP_DEPTH_MULTIPLIER:
+		TheWritableGlobalData->m_cameraClipDepthMultiplier = pAction->getParameter(0)->getReal();
+		return;
+	case ScriptAction::QUICKVICTORY:
+		rva003BD598();
+		return;
+	case ScriptAction::VICTORY:
+		rva003C3B4A();
+		return;
+	case ScriptAction::VICTORY_SCREEN:
+		rva003BE5C9();
+		return;
+	case ScriptAction::DEFEAT:
+		rva003BE6CB();
+		return;
+	case ScriptAction::LOCALDEFEAT:
+		rva003BE7ED();
+		return;
+	case ScriptAction::CREATE_OBJECT:
+	{
+		Coord3D pos;
+		pAction->getParameter(2)->getCoord3D(&pos);
+		doCreateObject(AsciiString::TheEmptyString, pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), &pos, pAction->getParameter(3)->getReal());
+		return;
+	}
+	case ScriptAction::TEAM_ATTACK_TEAM:
+		doTeamAttackTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_ATTACK_NAMED:
+		Rva003C82EADo(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::CREATE_NAMED_ON_TEAM_AT_WAYPOINT:
+		createUnitOnTeamAt(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::CREATE_NAMED_ON_TEAM_AT_OBJECTTYPE:
+		createUnitOnTeamAt(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT:
+		createUnitOnTeamAt(AsciiString::TheEmptyString, pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::NAMED_APPLY_ATTACK_PRIORITY_SET:
+		doNamedApplyAttackPrioritySet(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_APPLY_ATTACK_PRIORITY_SET:
+		doTeamApplyAttackPrioritySet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::SET_BASE_CONSTRUCTION_SPEED:
+		Rva003BB233Set(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::NAMED_SET_ATTITUDE:
+		doNamedSetAttitude(pAction->getParameter(0), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_SET_ATTITUDE:
+		updateTeamSetAttitude(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::NAMED_SET_REPULSOR:
+		doNamedSetRepulsor(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_SET_REPULSOR:
+		doTeamSetRepulsor(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::NAMED_ATTACK_AREA:
+		doNamedAttackArea(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_ATTACK_AREA_FOR_SECONDS:
+		doNamedAttackAreaForSeconds(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::NAMED_ATTACK_TEAM:
+		doNamedAttackTeam(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_ATTACK_AREA:
+		doTeamAttackArea(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_ATTACK_NAMED:
+		doTeamAttackNamed(pAction->getParameter(0)->getString(), *(const AsciiString *)pAction->getParameter(1));
+		return;
+	case ScriptAction::TEAM_LOAD_TRANSPORTS:
+		doLoadAllTransports(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::NAMED_ENTER_NAMED:
+		doNamedEnterNamed(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_ENTER_NAMED:
+		doTeamEnterNamed(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_EXIT_ALL:
+		doNamedExitAll(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_EXIT_ALL:
+		doTeamExitAll(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::NAMED_FOLLOW_WAYPOINTS:
+		doNamedFollowWaypoints(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_ATTACK_FOLLOW_WAYPOINTS:
+		doNamedFollowWaypointsExact(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_GUARD:
+		doNamedGuard(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_GUARD:
+		doTeamGuard(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_GUARD_POSITION:
+		doTeamGuardPosition(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_GUARD_OBJECT:
+		doTeamGuardObject(pAction->getParameter(0)->getString(), pAction->getParameter(1));
+		return;
+	case ScriptAction::TEAM_GUARD_AREA:
+		doTeamGuardArea(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), "");
+		return;
+	case ScriptAction::TEAM_GUARD_AREA_FROM_POSITION:
+		doTeamGuardArea(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::UNIT_GUARD_POSITION:
+		doUnitGuardPosition(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::UNIT_GUARD_OBJECT:
+		doNamedGuardNamed(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::UNIT_GUARD_AREA:
+		doNamedGuardAreaFromWaypoint(pAction->getParameter(0), pAction->getParameter(1)->getString(), "");
+		return;
+	case ScriptAction::UNIT_GUARD_AREA_FROM_POSITION:
+		doNamedGuardAreaFromWaypoint(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::NAMED_HUNT:
+		doNamedHunt(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_HUNT:
+		doTeamHunt(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_HUNT_WITH_COMMAND_BUTTON:
+		doTeamHuntWithCommandButton(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_HUNT:
+		doPlayerHunt(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_HARVEST:
+		doTeamHarvestAtWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_SELL_EVERYTHING:
+		doPlayerSellEverything(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_DISABLE_BASE_CONSTRUCTION:
+		doPlayerDisableBaseConstruction(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_DISABLE_FACTORIES:
+		doPlayerDisableFactories(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_DISABLE_UNIT_CONSTRUCTION:
+		doPlayerDisableUnitConstruction(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_ENABLE_BASE_CONSTRUCTION:
+		doPlayerEnableBaseConstruction(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_ENABLE_FACTORIES:
+		doPlayerEnableFactories(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_REPAIR_NAMED_STRUCTURE:
+		doPlayerRepairStructure(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_ENABLE_UNIT_CONSTRUCTION:
+		doPlayerEnableUnitConstruction(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::BUILD_TEAM:
+		Rva003BF9C8Do(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::NAMED_DAMAGE:
+		doNamedDamage(*pAction->getParameter(0), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::KILL_HORDE_MEMBERS:
+		doKillHordeMembers(pAction->getParameter(0), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::NAMED_DELETE:
+		doNamedDelete(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_DELETE:
+		doTeamDelete(pAction->getParameter(0)->getString(), 0);
+		return;
+	case ScriptAction::TEAM_DELETE_LIVING:
+		doTeamDelete(pAction->getParameter(0)->getString(), 1);
+		return;
+	case ScriptAction::TEAM_WANDER:
+		doTeamWander(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_WANDER_IN_PLACE:
+		doTeamWanderInPlace(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_INCREASE_PRIORITY:
+		doTeamIncreasePriority(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_INCREASE_PRIORITY_BY_VALUE:
+		doTeamIncreasePriorityBy(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_DECREASE_PRIORITY:
+		doTeamDecreasePriority(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_DECREASE_PRIORITY_BY_VALUE:
+		doTeamDecreasePriorityBy(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_PANIC:
+		doTeamPanic(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_SHOCK:
+		Rva003BB4BDApply(pAction->getParameter(0), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), (Int)&pAction->getParameter(4)->getString());
+		return;
+	case ScriptAction::NAMED_KILL:
+		doNamedKill(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_KILL:
+		doTeamKill(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_KILL:
+		doPlayerKill(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::DISPLAY_TEXT:
+		doDisplayText(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::DISPLAY_CINEMATIC_TEXT:
+		doDisplayCinematicText(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::CAMEO_FLASH:
+		doCameoFlash(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::NAMED_FLASH:
+		doNamedFlash(pAction->getParameter(0), pAction->getParameter(1)->getInt(), NULL);
+		return;
+	case ScriptAction::TEAM_FLASH:
+		doTeamFlash(&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), NULL);
+		return;
+	case ScriptAction::NAMED_FLASH_WHITE:
+	{
+		RGBColor c;
+		c.red = c.green = c.blue = 1.0f;
+		doNamedFlash(pAction->getParameter(0), pAction->getParameter(1)->getInt(), &c);
+		return;
+	}
+	case ScriptAction::NAMED_CUSTOM_COLOR:
+		doNamedCustomColor(pAction->getParameter(0), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_FLASH_WHITE:
+	{
+		RGBColor c;
+		c.red = c.green = c.blue = 1.0f;
+		doTeamFlash(&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), &c);
+		return;
+	}
+	case ScriptAction::MOVIE_PLAY_FULLSCREEN:
+		doMoviePlayFullScreen(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::MOVIE_PLAY_RADAR:
+		doMoviePlayRadar(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::SOUND_PLAY_NAMED:
+		doSoundPlayFromNamed(pAction->getParameter(0)->getString(), *(const AsciiString *)pAction->getParameter(1));
+		return;
+	case ScriptAction::SPEECH_PLAY:
+		doSpeechPlay(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::PLAYER_TRANSFER_OWNERSHIP_PLAYER:
+		bfmeLinkObjectsA70((void *)&pAction->getParameter(0)->getString(), (void *)&pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_TRANSFER_OWNERSHIP_PLAYER:
+		Rva003BD884Set(pAction->getParameter(0), &pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_EXCLUDE_FROM_SCORE_SCREEN:
+		excludePlayerFromScoreScreen(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::ENABLE_SCORING:
+		doEnableScoring(true);
+		return;
+	case ScriptAction::DISABLE_SCORING:
+		doEnableScoring(false);
+		return;
+	case ScriptAction::PLAYER_RELATES_PLAYER:
+		doPlayerRelatesPlayer(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::RADAR_CREATE_EVENT:
+	{
+		Coord3D pos;
+		pAction->getParameter(0)->getCoord3D(&pos);
+		doRadarCreateEvent(&pos, (void *)pAction->getParameter(1)->getInt());
+		return;
+	}
+	case ScriptAction::OBJECT_CREATE_RADAR_EVENT:
+		doObjectRadarCreateEvent(pAction->getParameter(0), (void *)pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_CREATE_RADAR_EVENT:
+		doTeamRadarCreateEvent(&pAction->getParameter(0)->getString(), (void *)pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::RADAR_DISABLE:
+		Rva003BB7E2();
+		return;
+	case ScriptAction::RADAR_ENABLE:
+		Rva003BB7F0();
+		return;
+	case ScriptAction::NAMED_SET_CAMERA_FADING:
+		doNamedEnableCameraFading(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::NAMED_SET_STEALTH_ENABLED:
+		doNamedEnableStealth(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_SET_STEALTH_ENABLED:
+		doTeamEnableStealth(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::NAMED_SET_STRICT_CONTROL_ENABLED:
+		doNamedSetScriptStatus20(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_SET_STRICT_CONTROL_ENABLED:
+		doTeamSetScriptStatus20(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::MAP_REVEAL_AT_WAYPOINT:
+		doRevealMapAtWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::MAP_REVEAL_IN_TRIGGER:
+		doRevealMapInTrigger(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::MAP_REVEAL_ALL:
+		doRevealMapEntire(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::MAP_REVEAL_ALL_PERM:
+		doRevealMapEntirePermanently(true, pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::MAP_REVEAL_ALL_UNDO_PERM:
+		doRevealMapEntirePermanently(false, pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::MAP_SHROUD_ALL:
+		doShroudMapEntire(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_AVAILABLE_FOR_RECRUITMENT:
+		doTeamAvailableForRecruitment(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_MERGE_INTO_TEAM:
+		doMergeTeamIntoTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::IDLE_ALL_UNITS:
+		doIdleAllPlayerUnits(AsciiString::TheEmptyString);
+		return;
+	case ScriptAction::RESUME_SUPPLY_TRUCKING:
+		doResumeSupplyTruckingForIdleUnits(AsciiString::TheEmptyString);
+		return;
+	case ScriptAction::DISABLE_INPUT:
+		Rva003BBAD3Set();
+		return;
+	case ScriptAction::ENABLE_INPUT:
+		doEnableInput();
+		return;
+	case ScriptAction::DISABLE_BORDER_SHROUD:
+		doSetBorderShroud(false);
+		return;
+	case ScriptAction::ENABLE_BORDER_SHROUD:
+		doSetBorderShroud(true);
+		return;
+	case ScriptAction::SOUND_AMBIENT_PAUSE:
+		doAmbientSoundsPause(true);
+		return;
+	case ScriptAction::SOUND_AMBIENT_RESUME:
+		doAmbientSoundsPause(false);
+		return;
+	case ScriptAction::MUSIC_SET_TRACK:
+		Rva003C0308Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0, pAction->getParameter(2)->getInt() != 0, -12345, AsciiString::TheEmptyString, 1);
+		return;
+	case ScriptAction::AUDIO_PUSH_MUSIC:
+		Rva003C0425Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0, pAction->getParameter(2)->getInt() != 0, -12345, AsciiString::TheEmptyString, 1);
+		return;
+	case ScriptAction::AUDIO_POP_MUSIC:
+		Rva003BBC81Set(pAction->getParameter(0)->getInt() != 0, pAction->getParameter(1)->getInt() != 0, 1);
+		return;
+	case ScriptAction::MUSIC_PLAY_TRACK_FINITE_TIMES:
+		Rva003C0308Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), AsciiString::TheEmptyString, 1);
+		return;
+	case ScriptAction::MUSIC_PLAY_TRACK_FINITE_TIMES_AND_NOTIFY:
+		Rva003C0308Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), pAction->getParameter(4)->getString(), 1);
+		return;
+	case ScriptAction::MUSIC_PUSH_TRACK_FINITE_TIMES:
+		Rva003C0425Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), AsciiString::TheEmptyString, 1);
+		return;
+	case ScriptAction::MUSIC_PUSH_TRACK_FINITE_TIMES_AND_NOTIFY:
+		Rva003C0425Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), pAction->getParameter(4)->getString(), 1);
+		return;
+	case ScriptAction::MUSIC_SCRIPT_SET_TRACK:
+		Rva003C0308Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0, pAction->getParameter(2)->getInt() != 0, -12345, AsciiString::TheEmptyString, 0);
+		return;
+	case ScriptAction::MUSIC_SCRIPT_PUSH_MUSIC:
+		Rva003C0425Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0, pAction->getParameter(2)->getInt() != 0, -12345, AsciiString::TheEmptyString, 0);
+		return;
+	case ScriptAction::MUSIC_SCRIPT_POP_MUSIC:
+		Rva003BBC81Set(pAction->getParameter(0)->getInt() != 0, pAction->getParameter(1)->getInt() != 0, 0);
+		return;
+	case ScriptAction::MUSIC_SCRIPT_PLAY_TRACK_FINITE_TIMES:
+		Rva003C0308Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), AsciiString::TheEmptyString, 0);
+		return;
+	case ScriptAction::MUSIC_SCRIPT_PLAY_TRACK_FINITE_TIMES_AND_NOTIFY:
+		Rva003C0308Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), pAction->getParameter(4)->getString(), 0);
+		return;
+	case ScriptAction::MUSIC_SCRIPT_PUSH_TRACK_FINITE_TIMES:
+		Rva003C0425Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), AsciiString::TheEmptyString, 0);
+		return;
+	case ScriptAction::MUSIC_SCRIPT_PUSH_TRACK_FINITE_TIMES_AND_NOTIFY:
+		Rva003C0425Do(pAction->getParameter(0)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0, pAction->getParameter(1)->getInt(), pAction->getParameter(4)->getString(), 0);
+		return;
+	case ScriptAction::MUSIC_TURN_OFF_MUSIC_SCRIPTING:
+		Rva003BBCB3Set(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::MUSIC_RETURN_TO_MUSIC_SCRIPTING:
+		Rva003BBCD2Set(pAction->getParameter(0)->getInt() != 0, pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::MUSIC_RESET_MUSIC_SCRIPTING_SYSTEM:
+		doResetMusicScripting(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_GARRISON_SPECIFIC_BUILDING:
+		doTeamGarrisonSpecificBuilding(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), false);
+		return;
+	case ScriptAction::TEAM_GARRISON_SPECIFIC_BUILDING_INSTANTLY:
+		doTeamGarrisonSpecificBuilding(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), true);
+		return;
+	case ScriptAction::TEAM_GARRISON_TEAM_INSTANTLY:
+		rva003C6EFC(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), true);
+		return;
+	case ScriptAction::EXIT_SPECIFIC_BUILDING:
+		doExitSpecificBuilding(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_GARRISON_NEAREST_BUILDING:
+		doTeamGarrisonNearestBuilding(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_EXIT_ALL_BUILDINGS:
+		doTeamExitAllBuildings(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::NAMED_GARRISON_SPECIFIC_BUILDING:
+		doUnitGarrisonSpecificBuilding(pAction->getParameter(0), pAction->getParameter(1)->getString(), false);
+		return;
+	case ScriptAction::NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY:
+		doUnitGarrisonSpecificBuilding(pAction->getParameter(0), pAction->getParameter(1)->getString(), true);
+		return;
+	case ScriptAction::NAMED_GARRISON_NEAREST_BUILDING:
+		doUnitGarrisonNearestBuilding(pAction->getParameter(0));
+		return;
+	case ScriptAction::NAMED_EXIT_BUILDING:
+		doUnitExitBuilding(pAction->getParameter(0));
+		return;
+	case ScriptAction::PLAYER_GARRISON_ALL_BUILDINGS:
+		doPlayerGarrisonAllBuildings(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_EXIT_ALL_BUILDINGS:
+		doPlayerExitAllBuildings(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::CAMERA_LETTERBOX_BEGIN:
+		doLetterBoxMode(true);
+		return;
+	case ScriptAction::CAMERA_LETTERBOX_END:
+		doLetterBoxMode(false);
+		return;
+	case ScriptAction::HIDE_UI:
+		HideControlBar(true);
+		return;
+	case ScriptAction::SHOW_UI:
+		ShowControlBar(false);
+		return;
+	case ScriptAction::CAMERA_RING_MODE_START:
+		doViewFilterFade(true, pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::CAMERA_RING_MODE_END:
+		doViewFilterFade(false, pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::CAMERA_BW_MODE_BEGIN:
+		doBlackWhiteMode(true, pAction->getParameter(0) ? pAction->getParameter(0)->getInt() : 0);
+		return;
+	case ScriptAction::CAMERA_BW_MODE_END:
+		doBlackWhiteMode(false, pAction->getParameter(0) ? pAction->getParameter(0)->getInt() : 0);
+		return;
+	case ScriptAction::CAMERA_MOTION_BLUR:
+		doCameraMotionBlur(pAction->getParameter(0)->getInt() != 0, pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::CAMERA_MOTION_BLUR_JUMP:
+		doCameraMotionBlurJump(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::CAMERA_MOTION_BLUR_FOLLOW:
+		TheTacticalView->setViewFilterMode(FM_VIEW_MB_PAN_ALPHA + pAction->getParameter(0)->getInt());
+		TheTacticalView->setViewFilter(FT_VIEW_MOTION_BLUR_FILTER);
+		return;
+	case ScriptAction::CAMERA_MOTION_BLUR_END_FOLLOW:
+		TheTacticalView->setViewFilterMode(FM_VIEW_MB_END_PAN_ALPHA);
+		TheTacticalView->setViewFilter(FT_VIEW_MOTION_BLUR_FILTER);
+		return;
+	case ScriptAction::CAMERA_RESTRICT_TO_AREA:
+		TheGameClient->setTacticalViewName(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::CAMERA_REMOVE_AREA_RESTRICTION:
+		TheGameClient->setTacticalViewName("");
+		return;
+	case ScriptAction::FREEZE_TIME:
+		doFreezeTime();
+		return;
+	case ScriptAction::UNFREEZE_TIME:
+		doUnfreezeTime();
+		return;
+	case ScriptAction::SHOW_MILITARY_CAPTION:
+		doMilitaryCaption((Int)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::SET_STOPPING_DISTANCE:
+		doSetStoppingDistance(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::SET_FPS_LIMIT:
+		if (!pAction->getParameter(0)->getInt())
+		{
+			TheGameEngine->setFramesPerSecondLimit(TheWritableGlobalData->m_framesPerSecondLimit);
+		}
+		else
+		{
+			TheGameEngine->setFramesPerSecondLimit(pAction->getParameter(0)->getInt());
+		}
+		TheWritableGlobalData->m_useFPSLimit = true;
+		return;
+	case ScriptAction::DISABLE_SPECIAL_POWER_DISPLAY:
+		doDisableSpecialPowerDisplay();
+		return;
+	case ScriptAction::ENABLE_SPECIAL_POWER_DISPLAY:
+		doEnableSpecialPowerDisplay();
+		return;
+	case ScriptAction::NAMED_HIDE_SPECIAL_POWER_DISPLAY:
+		doNamedHideSpecialPowerDisplay(pAction->getParameter(0));
+		return;
+	case ScriptAction::NAMED_SHOW_SPECIAL_POWER_DISPLAY:
+		doNamedShowSpecialPowerDisplay(pAction->getParameter(0));
+		return;
+	case ScriptAction::NAMED_SET_STOPPING_DISTANCE:
+		doNamedSetStoppingDistance(pAction->getParameter(0), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::NAMED_SET_HELD:
+		doNamedSetHeld(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::MUSIC_SET_VOLUME:
+		doAudioSetVolume(1, pAction->getParameter(0)->getReal());
+		return;
+	case ScriptAction::SOUND_SET_VOLUME:
+		doAudioSetVolume(22, pAction->getParameter(0)->getReal());
+		return;
+	case ScriptAction::SPEECH_SET_VOLUME:
+		doAudioSetVolume(8, pAction->getParameter(0)->getReal());
+		return;
+	case ScriptAction::TEAM_TRANSFER_TO_PLAYER:
+		doTransferTeamToPlayer(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_SET_MONEY:
+		doSetMoney(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::PLAYER_GIVE_MONEY:
+		doGiveMoney(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::DISPLAY_COUNTDOWN_TIMER:
+		doDisplayCountdownTimer(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::HIDE_COUNTDOWN_TIMER:
+		doHideCountdownTimer(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::DISPLAY_COUNTER:
+		doDisplayCounter(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::HIDE_COUNTER:
+		doHideCounter(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::DISABLE_COUNTDOWN_TIMER_DISPLAY:
+		doDisableCountdownTimerDisplay();
+		return;
+	case ScriptAction::ENABLE_COUNTDOWN_TIMER_DISPLAY:
+		doEnableCountdownTimerDisplay();
+		return;
+	case ScriptAction::NAMED_STOP_SPECIAL_POWER_COUNTDOWN:
+		doNamedStopSpecialPowerCountdown(pAction->getParameter(0), pAction->getParameter(1)->getString(), (void *)1);
+		return;
+	case ScriptAction::NAMED_START_SPECIAL_POWER_COUNTDOWN:
+		doNamedStopSpecialPowerCountdown(pAction->getParameter(0), pAction->getParameter(1)->getString(), NULL);
+		return;
+	case ScriptAction::NAMED_SET_SPECIAL_POWER_COUNTDOWN:
+		doNamedSetSpecialPowerCountdown(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::NAMED_ADD_SPECIAL_POWER_COUNTDOWN:
+		doNamedAddSpecialPowerCountdown(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::PLAYER_SET_SPECIAL_POWER_COUNTDOWN:
+		doPlayerSetSpecialPowerCountdown(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:
+		doNamedFireSpecialPowerAtWaypoint(pAction->getParameter(0), pAction->getParameter(1)->getString(), (void *)&pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::PLAYER_FIRE_SPECIAL_POWER_AT_WAYPOINT:
+		doFireSpecialPowerAtWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::SKIRMISH_FIRE_SPECIAL_POWER_AT_MOST_COST:
+		doSkirmishFireSpecialPowerAtMostCost(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::FIRE_SPECIAL_POWER_ON_NEAREST_OBJECTTYPE:
+		rva003C56D6((void *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::FIRE_SPECIAL_POWER_ON_NEAREST_OBJECTTYPE_BY_PLAYER:
+		rva003C55A6((void *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString(), pAction->getParameter(4)->getString());
+		return;
+	case ScriptAction::FIRE_SPECIAL_POWER_ON_TEAM:
+		doFireSpecialPowerAtTeamPosition(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::NAMED_FIRE_SPECIAL_POWER_AT_NAMED:
+		doNamedFireSpecialPowerAtNamed(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::REFRESH_RADAR:
+		doRadarRefresh();
+		return;
+	case ScriptAction::NAMED_STOP:
+		doNamedIdle(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_STOP:
+		doTeamStop(pAction->getParameter(0)->getString(), false);
+		return;
+	case ScriptAction::TEAM_STOP_AND_DISBAND:
+		doTeamStop(pAction->getParameter(0)->getString(), true);
+		return;
+	case ScriptAction::CAMERA_TETHER_NAMED:
+		doCameraFollowNamed(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0, pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::CAMERA_STOP_TETHER_NAMED:
+		doCameraStopTetherNamed();
+		return;
+	case ScriptAction::CAMERA_SET_DEFAULT:
+		doCameraSetDefault(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::TEAM_SET_OVERRIDE_RELATION_TO_TEAM:
+		doTeamSetOverrideRelationToTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), (Object *)pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::TEAM_REMOVE_OVERRIDE_RELATION_TO_TEAM:
+		doTeamRemoveOverrideRelationToTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_REMOVE_ALL_OVERRIDE_RELATIONS:
+		doTeamRemoveAllOverrideRelations(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::TEAM_SET_OVERRIDE_RELATION_TO_PLAYER:
+		doTeamSetOverrideRelationToPlayer(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), (Object *)pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::TEAM_REMOVE_OVERRIDE_RELATION_TO_PLAYER:
+		doTeamRemoveOverrideRelationToPlayer(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_SET_OVERRIDE_RELATION_TO_TEAM:
+		doPlayerSetOverrideRelationToTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), (Object *)pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::PLAYER_REMOVE_OVERRIDE_RELATION_TO_TEAM:
+		doPlayerRemoveOverrideRelationToTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_FIRE_WEAPON_FOLLOWING_WAYPOINT_PATH:
+		doNamedFireWeaponFollowingWaypointPath(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ABILITY:
+		Rva003C57A9Do(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED:
+		Rva003C5825Do(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:
+		Rva003C58C9Do(pAction->getParameter(0), pAction->getParameter(1)->getString(), (Int)&pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_UNIT:
+		rva003BD905(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_GARRISONED_BUILDING:
+		doNamedUseCommandButtonOnNearestGarrisonedBuilding(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_KINDOF:
+		rva003BDC65(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING:
+		doNamedUseCommandButtonOnNearestEnemyBuilding(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING_CLASS:
+		doNamedUseCommandButtonOnNearestEnemyBuildingClass(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_OBJECTTYPE:
+		rva003C42B9(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::NAMED_BUILD_STRUCTURE_AT_WAYPOINT:
+		doNamedBuildStructureAtWaypoint(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::TEAM_USE_COMMANDBUTTON_ABILITY:
+		doTeamUseCommandButtonAbility(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_USE_COMMANDBUTTON_ABILITY_ON_NAMED:
+		doTeamUseCommandButtonAbilityOnNamed(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::TEAM_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:
+		doTeamUseCommandButtonAbilityAtWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::TEAM_ALL_USE_COMMANDBUTTON_ON_NAMED:
+		doTeamUseCommandButtonOnNamed(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2));
+		return;
+	case ScriptAction::TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_UNIT:
+		doTeamUseCommandButtonOnNearestEnemy(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_GARRISONED_BUILDING:
+		doTeamUseCommandButtonOnNearestGarrisonedBuilding(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_KINDOF:
+		doTeamUseCommandButtonOnNearestKindof(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING:
+		doTeamUseCommandButtonOnNearestBuilding(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING_CLASS:
+		doTeamUseCommandButtonOnNearestBuildingClass(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_OBJECTTYPE:
+		doTeamUseCommandButtonOnNearestObjectType(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::TEAM_PARTIAL_USE_COMMANDBUTTON:
+		doTeamPartialUseCommandButton(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::UNIT_EXECUTE_SEQUENTIAL_SCRIPT:
+		doUnitStartSequentialScript(pAction->getParameter(0), pAction->getParameter(1)->getString(), 0);
+		return;
+	case ScriptAction::UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING:
+		doUnitStartSequentialScript(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() - 1);
+		return;
+	case ScriptAction::UNIT_STOP_SEQUENTIAL_SCRIPT:
+		doUnitStopSequentialScript(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_EXECUTE_SEQUENTIAL_SCRIPT:
+		doTeamStartSequentialScript(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), 0);
+		return;
+	case ScriptAction::TEAM_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING:
+		doTeamStartSequentialScript(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() - 1);
+		return;
+	case ScriptAction::TEAM_STOP_SEQUENTIAL_SCRIPT:
+		doTeamStopSequentialScript(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::UNIT_GUARD_FOR_FRAMECOUNT:
+		doUnitGuardForFramecount(pAction->getParameter(0), pAction->getParameter(1)->getInt(), false);
+		return;
+	case ScriptAction::UNIT_IDLE_FOR_FRAMECOUNT:
+		doUnitIdleForFramecount(pAction->getParameter(0), pAction->getParameter(1)->getInt(), false);
+		return;
+	case ScriptAction::UNIT_SET_MODELCONDITION:
+		doUnitSetScriptCondition(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_SET_MODELCONDITION:
+		doTeamSetScriptCondition(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::UNIT_SET_MODELCONDITION_FOR_DURATION:
+		rva003C596A(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::TEAM_SET_MODELCONDITION_FOR_DURATION:
+		Rva003C5A00Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::UNIT_SET_FLAME_STATUS:
+		Rva003BC2E4Do(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_SET_FLAME_STATUS:
+		Rva003C0DE1Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_GUARD_FOR_FRAMECOUNT:
+		doTeamIdleForFramecount(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), false);
+		return;
+	case ScriptAction::TEAM_IDLE_FOR_FRAMECOUNT:
+		doTeamIdleForFramecount(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), false);
+		return;
+	case ScriptAction::WATER_CHANGE_HEIGHT:
+		doWaterChangeHeight((Parameter *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::WATER_CHANGE_HEIGHT_OVER_TIME:
+		doWaterChangeHeightOverTime((Parameter *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::MAP_SWITCH_BORDER:
+		doBorderSwitch(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::MAP_CHANGE_CLOUD_SPEED:
+		TheWritableGlobalData->m_cloudSpeedMultiplier = pAction->getParameter(0)->getReal();
+		return;
+	case ScriptAction::TERRAIN_RENDER_DISABLE:
+		rva003BC392(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::OBJECT_FORCE_SELECT:
+		doForceObjectSelection(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::UNIT_DESTROY_ALL_CONTAINED:
+		doDestroyAllContained(pAction->getParameter(0), 0);
+		return;
+	case ScriptAction::RADAR_FORCE_ENABLE:
+		doRadarForceEnable();
+		return;
+	case ScriptAction::RADAR_REVERT_TO_NORMAL:
+		doRadarRevertNormal();
+		return;
+	case ScriptAction::SCREEN_SHAKE:
+		doScreenShake(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::TECHTREE_MODIFY_BUILDABILITY_OBJECT:
+		doModifyBuildableStatus(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::SET_CAVE_INDEX:
+		doSetCaveIndex(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::WAREHOUSE_SET_VALUE:
+		doSetWarehouseValue(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::SOUND_DISABLE_TYPE:
+		doDisableAudioEvent(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::SOUND_ENABLE_TYPE:
+		doEnableAudioEvent(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::SOUND_ENABLE_ALL:
+		doSoundEnableAll();
+		return;
+	case ScriptAction::SOUND_REMOVE_TYPE:
+		doStopPlayingSound(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AUDIO_OVERRIDE_VOLUME_TYPE:
+		doSoundOverrideVolume(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::AUDIO_RESTORE_VOLUME_TYPE:
+		doRemoveAudioEventVolumeOverride(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AUDIO_RESTORE_VOLUME_ALL_TYPE:
+		doSoundRestoreAllVolumeOverrides();
+		return;
+	case ScriptAction::NAMED_SET_TOPPLE_DIRECTION:
+	{
+		Coord3D dir;
+		pAction->getParameter(1)->getCoord3D(&dir);
+		doSetToppleDirection(pAction->getParameter(0)->getString(), &dir);
+		return;
+	}
+	case ScriptAction::UNIT_MOVE_TOWARDS_NEAREST_OBJECT_TYPE:
+		doMoveUnitTowardsNearest(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::UNIT_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE:
+		rva003C951B(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), AsciiString::TheEmptyString);
+		return;
+	case ScriptAction::TEAM_MOVE_TOWARDS_NEAREST_OBJECT_TYPE:
+		doMoveTeamTowardsNearest(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::TEAM_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE:
+		doAttackMoveTeamTowardsNearest(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), AsciiString::TheEmptyString);
+		return;
+	case ScriptAction::ATTACK_MOVE_TEAM_TO_NEAREST_OBJECT_OF_TYPE_OF_PLAYER:
+		doAttackMoveTeamTowardsNearest(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::TEAM_SET_AI_RECRUITABLE_FLAG:
+		doTeamSetRecruitableFlags(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::NAMED_RECEIVE_UPGRADE:
+		doUnitReceiveUpgrade(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::SKIRMISH_ATTACK_NEAREST_GROUP_WITH_VALUE:
+		doSkirmishAttackNearestGroupWithValue(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::SKIRMISH_PERFORM_COMMANDBUTTON_ON_MOST_VALUABLE_OBJECT:
+		doSkirmishCommandButtonOnMostValuable(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_SPIN_FOR_FRAMECOUNT:
+		doTeamSpinForFramecount(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_SPIN_FOR_SECONDS:
+	{
+		Int frames = (Int)ceilf(BfmeLogicFramesPerSecond * pAction->getParameter(1)->getReal());
+		doTeamSpinForFramecount(pAction->getParameter(0)->getString(), frames);
+		return;
+	}
+	case ScriptAction::TEAM_CAPTURE_NEAREST_UNOWNED_FACTION_UNIT:
+		doTeamCaptureNearestUnownedFactionUnit(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_CREATE_TEAM_FROM_CAPTURED_UNITS:
+		rva003C1E69(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_ADD_SKILLPOINTS:
+		Rva003BC582Set(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::SET_HERO_EXPERIENCE_SHARING:
+		doSetGameLogicFlag9F(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::PLAYER_ADD_RANKLEVEL:
+		Rva003BC5CESet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::PLAYER_SET_RANKLEVEL:
+		Rva003BC626Set(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::PLAYER_SET_MAX_SPELLPOINTS:
+		Rva003BC67ASet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::PLAYER_SET_RANKLEVELLIMIT:
+		Rva003BC6C7Set(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::PLAYER_GRANT_SCIENCE:
+		doPlayerGrantScience(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_PURCHASE_SCIENCE:
+		doPlayerPurchaseScience(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_SCIENCE_AVAILABILITY:
+		doPlayerSetScienceAvailability(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::TEAM_SET_EMOTICON:
+		Rva003C1F0A(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::NAMED_SET_EMOTICON:
+		Rva003BC996Do(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::OBJECTLIST_ADDOBJECTTYPE:
+		TheScriptEngine->doObjectTypeListMaintenance(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), true);
+		return;
+	case ScriptAction::OBJECTLIST_REMOVEOBJECTTYPE:
+		TheScriptEngine->doObjectTypeListMaintenance(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), false);
+		return;
+	case ScriptAction::MAP_REVEAL_PERMANENTLY_AT_WAYPOINT:
+		doRevealMapAtWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::MAP_UNDO_REVEAL_PERMANENTLY_AT_WAYPOINT:
+		doUndoRevealMapAtWaypointPermanent(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::MAP_REVEAL_PERMANENTLY_IN_TRIGGER:
+		doRevealMapAtWaypointPermanent(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::MAP_UNDO_REVEAL_PERMANENTLY_IN_TRIGGER:
+		Rva003BCA43Do(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::EVA_SET_ENABLED_DISABLED:
+		doEvaEnabledDisabled(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::OPTIONS_SET_OCCLUSION_MODE:
+		doSetOcclusionMode(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::OPTIONS_SET_DRAWICON_UI_MODE:
+		doSetDrawIconUIMode(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::CAMERA_ENABLE_SLAVE_MODE:
+		doCameraEnableSlaveMode(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::CAMERA_DISABLE_SLAVE_MODE:
+		doCameraDisableSlaveMode();
+		return;
+	case ScriptAction::CAMERA_ADD_SHAKER_AT:
+		doCameraShakeAtWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		return;
+	case ScriptAction::OPTIONS_SET_PARTICLE_CAP_MODE:
+		doSetDynamicLODMode(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::SCRIPTING_OVERRIDE_HULK_LIFETIME:
+		doSetGameLogicTimerSeconds(pAction->getParameter(0)->getReal());
+		return;
+	case ScriptAction::NAMED_FACE_NAMED:
+		doNamedFaceNamed(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_FACE_WAYPOINT:
+		doNamedFaceWaypoint(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_FACE_NAMED:
+		doTeamFaceNamed(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_FACE_WAYPOINT:
+		doTeamFaceWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::UNIT_AFFECT_OBJECT_PANEL_FLAGS:
+		doAffectObjectPanelFlagsUnit(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_AFFECT_OBJECT_PANEL_FLAGS:
+		doAffectObjectPanelFlagsTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::PLAYER_SELECT_SKILLSET:
+		Rva003BCB37Set(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::COMMANDBAR_REMOVE_BUTTON_OBJECTTYPE:
+		doRemoveCommandBarButton(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::COMMANDBAR_ADD_BUTTON_OBJECTTYPE_SLOT:
+		doSetControlBarOverride(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::UNIT_SPAWN_NAMED_LOCATION_ORIENTATION:
+	{
+		Coord3D pos;
+		pAction->getParameter(3)->getCoord3D(&pos);
+		doCreateObject(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), &pos, pAction->getParameter(4)->getReal());
+		return;
+	}
+	case ScriptAction::PLAYER_AFFECT_RECEIVING_EXPERIENCE:
+		doAffectSkillPointsModifier(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::TEAM_GUARD_SUPPLY_CENTER:
+		doTeamGuardSupplyCenter(&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::OBJECT_ALLOW_BONUSES:
+		rva003BCC37(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_GUARD_IN_TUNNEL_NETWORK:
+		doTeamGuardInTunnelNetwork(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::RESIZE_VIEW_GUARDBAND:
+		doCameraSetOffset2D(pAction->getParameter(0)->getReal(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::DELETE_ALL_UNMANNED:
+		deleteAllUnmanned();
+		return;
+	case ScriptAction::CHOOSE_VICTIM_ALWAYS_USES_NORMAL:
+		doChooseVictimAlwaysUsesNormal(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::ENABLE_OBJECT_SOUND:
+		rva003BA943(pAction->getParameter(0), true);
+		return;
+	case ScriptAction::DISABLE_OBJECT_SOUND:
+		rva003BA943(pAction->getParameter(0), false);
+		return;
+	case ScriptAction::CAMERA_BLOOM_EFFECT_BEGIN:
+		doSetScreenGlowSuppressed(true);
+		return;
+	case ScriptAction::CAMERA_BLOOM_EFFECT_END:
+		doSetScreenGlowSuppressed(false);
+		return;
+	case ScriptAction::PLAYER_GIVE_LIGHT_POINTS:
+		doPlayerAddSkillPoints(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::PLAYER_RESET_LIGHT_POINTS:
+		Rva003BC830Clear(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::PLAYER_GIVE_LIGHT_POINT_LEVEL:
+		Rva003BC86ESet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::PLAYER_REMOVE_LIGHT_POINT_LEVEL:
+		Rva003BC8AFSet(pAction->getParameter(0)->getString(), (Int)&pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_GIVE_EXPERIENCE_LEVEL:
+		Rva003C4570Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_GIVE_EXPERIENCE_POINTS:
+		Rva003C1E8CSet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_SET_EXPERIENCE_POINTS:
+		Rva003C1EC2Set(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::UNIT_GIVE_EXPERIENCE_LEVEL:
+		Rva003C45D4Apply(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::UNIT_GIVE_EXPERIENCE_POINTS:
+		doNamedAddExperience(pAction->getParameter(0), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::UNIT_SET_EXPERIENCE_POINTS:
+		doNamedSetExperience(pAction->getParameter(0), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::UNIT_SET_MAX_LEVEL:
+		doNamedSetExperienceTrackerValue(pAction->getParameter(0), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::LIVING_WORLD_MOVE_ARMY_TO_POSITION:
+	{
+		Coord3D pos;
+		pAction->getParameter(2)->getCoord3D(&pos);
+		return;
+	}
+	case ScriptAction::LIVING_WORLD_SPAWN_ARMY_AT_POSITION:
+	{
+		Coord3D unused;
+		Coord3D pos;
+		pAction->getParameter(2)->getCoord3D(&pos);
+		return;
+	}
+	case ScriptAction::LIVING_WORLD_EXIT_TO_REGION_VIEW:
+		doLivingWorldSetFlag();
+		return;
+	case ScriptAction::TOGGLE_AVI_CAPTURE:
+		doDisplayTimedRequest();
+		return;
+	case ScriptAction::PLAY_MOVIE_IN_GAME:
+		rva003C1FDE(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::DEPLOY_SIEGE_ON_NAMED_WALL:
+		doNamedFireSpecialPower2DAtNamed(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::RETRACT_SIEGE_FROM_WALL:
+		doNamedStopSpecialPower(pAction->getParameter(0));
+		return;
+	case ScriptAction::SET_UNIT_REFERENCE:
+		doSetUnitReference(pAction->getParameter(0)->getString(), pAction->getParameter(1), false);
+		return;
+	case ScriptAction::SET_TEAM_REFERENCE:
+		doSetTeamReference(pAction->getParameter(0)->getString(), pAction->getParameter(1), false);
+		return;
+	case ScriptAction::SET_UNIT_REFERENCE_TO_REFERENCE:
+		doSetUnitReference(pAction->getParameter(0)->getString(), pAction->getParameter(1), true);
+		return;
+	case ScriptAction::SET_TEAM_REFERENCE_TO_REFERNECE:
+		doSetTeamReference(pAction->getParameter(0)->getString(), pAction->getParameter(1), true);
+		return;
+	case ScriptAction::TEAM_SET_PLAYERS_NEAREST_UNIT_OF_TYPE_TO_REFERENCE:
+		rva003C4625(pAction->getParameter(0)->getString(), pAction->getParameter(1), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::FIND_HOME_BASE_OF_PLAYER:
+		doSetUnitReferenceToHomeBaseOfPlayer(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::GATE_OPEN:
+		doNamedOpenGate(pAction->getParameter(0));
+		return;
+	case ScriptAction::GATE_CLOSE:
+		doNamedCloseGate(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_NEEDS_OPEN_GATE:
+		doTeamSetMemberFlag(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_GIVE_NEAREST_TEAM_UPGRADE:
+		rva003C4751(pAction->getParameter(0));
+		return;
+	case ScriptAction::TEAM_GIVE_TEAM_UPGRADE:
+		rva003C49AE(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::TEAM_UPGRADE:
+		doTeamGrantUpgrade(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::NAMED_BASE_UNPACK:
+		doUnpackBase(pAction->getParameter(0), &pAction->getParameter(1)->getString(), 0);
+		return;
+	case ScriptAction::NAMED_BASE_UNPACK_FREE:
+		doUnpackBase(pAction->getParameter(0), &pAction->getParameter(1)->getString(), 1);
+		return;
+	case ScriptAction::BUILD_BASE_BUILDING:
+		doBuildBaseBuilding(pAction->getParameter(0)->getString(), pAction->getParameter(1), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::BUILD_BASE_BUILDING_IN_SLOT:
+		doBuildBaseBuildingInSlot(pAction->getParameter(0)->getString(), pAction->getParameter(1), pAction->getParameter(2), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::BUILD_BASE_BUILDING_PER_TACTICAL_MARKER:
+		rva003C66F1(pAction->getParameter(0)->getString(), pAction->getParameter(1), pAction->getParameter(2)->getString(), pAction->getParameter(3), pAction->getParameter(4)->getString());
+		return;
+	case ScriptAction::TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF:
+		Rva003C2260Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER:
+		Rva003C239FDo(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), pAction->getParameter(2));
+		return;
+	case ScriptAction::TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE:
+		rva003C2662(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER:
+		rva003C276A(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2));
+		return;
+	case ScriptAction::COUNTER_MATH_COUNTER:
+		doCounterMathCounter(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2));
+		return;
+	case ScriptAction::COUNTER_MATH_VALUE:
+		doCounterMathValue(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2));
+		return;
+	case ScriptAction::TEAM_RECRUIT_UNITS:
+		doTeamRecruitUnitsOfType(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::SET_COUNTER_TO_THREAT_FINDER_THREAT:
+		doSetCounterToThreatFinderThreat(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		Rva003C21E5Do(&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), &pAction->getParameter(2)->getString(), &pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::TEAM_RECRUIT_UNITS_FROM_TEAM:
+		Rva003C21E5Do(&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), &pAction->getParameter(2)->getString(), &pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::RECRUIT_COMBO_UNITS_FROM_TEAM:
+		rva003CA322(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::TEAM_GUARD_TEAM:
+		doTeamGuardTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_GUARD_NEAREST_KINDOF:
+		Rva003C2A9FDo(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::UNIT_GUARD_NEAREST_KINDOF:
+		Rva003C9C0AAttack(pAction->getParameter(0), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::SET_PLAYER_MONEY_TO_COUNTER:
+		doSetCounterToPlayersMoney(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::SET_PLAYER_LIGHT_POINTS_TO_COUNTER:
+		doSetCounterToPlayersLightPoints(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::SET_UNIT_EXPERIENCE_TO_COUNTER:
+		doSetCounterToUnitExperience(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::SET_PLAYER_COMMAND_POINTS_USED_TO_COUNTER:
+		doSetCounterToPlayerCommandPointsInUse(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::SET_PLAYER_COMMAND_POINTS_AVAILABLE_TO_COUNTER:
+		doSetCounterToPlayerCommandPointsAvailable(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::SET_PLAYER_COMMAND_POINTS_TOTAL_TO_COUNTER:
+		doSetCounterToPlayerCommandPointCap(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::SET_COMMAND_POINTS_TO_BUILD_TEAM_TO_COUNTER:
+		doSetCounterToTeamCommandPoints(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::UNIT_GUARD_FOR_SECONDS:
+		doUnitGuardForFramecount(pAction->getParameter(0), pAction->getParameter(1)->getInt(), true);
+		return;
+	case ScriptAction::UNIT_IDLE_FOR_SECONDS:
+		doUnitIdleForFramecount(pAction->getParameter(0), pAction->getParameter(1)->getInt(), true);
+		return;
+	case ScriptAction::TEAM_GUARD_FOR_SECONDS:
+		doTeamIdleForFramecount(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), true);
+		return;
+	case ScriptAction::TEAM_IDLE_FOR_SECONDS:
+		doTeamIdleForFramecount(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), true);
+		return;
+	case ScriptAction::ALLOW_DISALLOW_ONE_BUILDING:
+		doSetPlayerTemplateBuildable(pAction->getParameter(0), &pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::ALLOW_DISALLOW_ALL_BUILDINGS:
+		rva003C606C(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TOGGLE_AUTO_BUILD:
+		Rva003BD0C8Set(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::SET_PLAYER_KILLS_OF_TYPE_TO_COUNTER:
+		doSetCounterToUnitsDestroyed(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2));
+		return;
+	case ScriptAction::SET_PLAYER_KILLS_OF_KINDOF_TO_COUNTER:
+		doSetCounterToUnitsDestroyedOfKind(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2));
+		return;
+	case ScriptAction::SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER:
+		rva003C5F1B(pAction, pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2), true);
+		return;
+	case ScriptAction::SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER_INCLUDE_DEAD:
+		rva003C5F1B(pAction, pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2), false);
+		return;
+	case ScriptAction::SET_COUNTER_TO_NUMBER_OBJECTS_PLAYER_OWNES_WITH_MODELCONDITION:
+		doSetCounterToPlayerOwnershipOfUnitsWithModelCondition(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::TEAM_SET_HEALTH:
+		doTeamSetHealth(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::NAMED_SET_SPECIAL_WEAPONSET:
+		doNamedSetWeaponSetFlag17(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::AUDIO_SET_REVERB_ROOM_TYPE:
+		doSetReverbRoomType(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AUDIO_REMOVE_REVERB:
+		doClearReverbRoomType();
+		return;
+	case ScriptAction::AUDIO_SET_REVERB_SUPPRESSION_POLYGON:
+		doSetAudioVolumeForArea(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case ScriptAction::AUDIO_REMOVE_REVERB_SUPPRESSION_POLYGON:
+		doRemoveAudioVolumeForArea(pAction->getParameter(0)->getString());
+		return;
+	case ScriptAction::AUDIO_REMOVE_ALL_REVERB_SUPPRESSION_POLYGONS:
+		doClearAudioVolumeAreas();
+		return;
+	case ScriptAction::DEPLOY_NAMED_SIEGE_ON_WAYPOINT:
+		Rva003C6A0EDo(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2));
+		return;
+	case ScriptAction::DEPLOY_SIEGE_ON_WAYPOINT:
+		Rva003C6B7BDo(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2));
+		return;
+	case ScriptAction::DEPLOY_SIEGE_NEAR_TEAM:
+		Rva003C6D4FDo(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2));
+		return;
+	case ScriptAction::TEAM_TOGGLE_CLOSE_RANGE_WEAPON:
+		doTeamSetDualWeaponFlag(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::NAMED_TOGGLE_CLOSE_RANGE_WEAPON:
+		doNamedSetDualWeaponFlag(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_REPAIR_NEREST:
+		rva003C9D0D(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
+		return;
+	case 480:
+		rva003C9E4E(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_SET_AUTO_ABILITY:
+		rva003C32CC(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::NAME_SET_AUTO_ABILITY:
+		Rva003C31F3Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::SET_LOGIC_FOG_STATE:
+		Rva003BCFC9Set(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::LOCK_CAMERA:
+		doSetClientViewLimitFlag0(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::LOCK_CAMERA_ANGLE_AND_HEIGHT:
+		doSetClientViewLimitFlag1(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::LOCK_CAMERA_ZOOM:
+		doTacticalViewFlag1(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::LOCK_CAMERA_ROTATION:
+		doTacticalViewFlag2(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::LOCK_CAMERA_SCROLL:
+		doTacticalViewFlag3(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::LOCK_CAMERA_RESET:
+		doTacticalViewFlag4(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::UPGRADE_NEAREST_WALL:
+		rva003C739D(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2), pAction->getParameter(3), pAction->getParameter(4));
+		return;
+	case ScriptAction::SET_REF_TO_NEREST_TEAM_OF_TYPE_OWNED_BY_PLAYER:
+		rva003C33C9(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2), pAction->getParameter(3), false);
+		return;
+	case ScriptAction::SET_REF_TO_NEREST_TEAM_OF_UNNAMED_TYPE_OWNED_BY_PLAYER:
+		rva003C33C9(pAction->getParameter(0), pAction->getParameter(1), pAction->getParameter(2), pAction->getParameter(3), true);
+		return;
+	case ScriptAction::SELL_BUILDING_ON_FOUNDATION:
+		doSellBuildingOnFoundation(pAction->getParameter(0));
+		return;
+	case ScriptAction::MAP_EXIT:
+		doExitMap();
+		return;
+	case ScriptAction::UNIT_STAND_GROUND:
+		doUnitStandGround(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::TEAM_STAND_GROUND:
+		doTeamStandGround(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::UNIT_TELEPORT_TO_WAYPOINT:
+		doTeleportToWaypoint(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::TEAM_TELEPORT_TO_WAYPOINT:
+		doTeamTeleportToWaypoint(pAction->getParameter(0), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::OVERRIDE_PLAYER_COMMAND_POINTS:
+		Rva003BD153Set(pAction->getParameter(0), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::SELECT_OBJECT:
+		doPlayerSelectUnit(pAction->getParameter(0), pAction->getParameter(1));
+		return;
+	case ScriptAction::DESELECT:
+		doDeselectAll();
+		return;
+	case ScriptAction::HUMAN_IMPASSABLE_AREA:
+		Rva003C35AADo(&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0, false);
+		return;
+	case ScriptAction::HERO_SELECT_BUTTON_FLASH:
+		doHeroSelectButtonFlash((Int)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::TEAM_ASSIMILATE_WITH_FIRST_WALK_ON_ARMY:
+		rva003C3609(pAction->getParameter(0));
+		return;
+	case ScriptAction::UNIT_ASSIMILATE_WITH_FIRST_WALK_ON_ARMY:
+		doUnitAssimilateWithFirstWalkOnArmy(pAction->getParameter(0));
+		return;
+	case ScriptAction::UNIT_ENABLE_HOUSE_COLOR:
+		doNamedSetDrawableState(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_ENABLE_HOUSE_COLOR:
+		doTeamSetDrawableState(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::ENABLE_HOUSE_COLOR:
+		rva003BD2A6(pAction->getParameter(0)->getInt() != 0);
+		return;
+	case ScriptAction::UNIT_FORCE_EMOTION:
+		doUnitForceEmotion(pAction->getParameter(0), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::TEAM_FORCE_EMOTION:
+		doTeamForceEmotion(pAction->getParameter(0), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::PLAYER_FORCE_EMOTION:
+		doPlayerForceEmotion(pAction->getParameter(0), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getReal());
+		return;
+	case ScriptAction::UNIT_GAIN_LEVEL:
+		rva003BD306(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_GAIN_LEVEL:
+		Rva003C388EDo(pAction->getParameter(0), pAction->getParameter(1)->getInt() != 0);
+		return;
+	case ScriptAction::SHOW_MISSION_OBJECTIVE:
+		rva003BD32B(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::HIDE_MISSION_OBJECTIVE:
+		rva003BD34D(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::MARK_MISSION_OBJECTIVE_COMPLETED:
+		rva003BD36F(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::MARK_MISSION_OBJECTIVE_NOT_COMPLETED:
+		rva003BD391(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::UNIT_CHANGE_OBJECT_STATUS:
+		bfmeGoFGE(pAction->getParameter(0), (void *)pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::TEAM_CHANGE_OBJECT_STATUS:
+		doTeamSetObjectStatus(pAction->getParameter(0), (ObjectStatusTypes)pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt() != 0);
+		return;
+	case ScriptAction::LIVING_WORLD_SET_PLAYER_REF_BY_TEMPLATE:
+		rva003C6279(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::LIVING_WORLD_SET_ARMY_REF_TO_HERO_ARMY_BY_INDEX:
+		rva003CA418(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getString());
+		return;
+	case ScriptAction::LIVING_WORLD_SET_REGION_REF_TO_ARMY_REGION:
+		rva003C3943(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::LIVING_WORLD_SET_REGION_REF_TO_ADJACENT_REGION:
+		doLivingWorldSetRegionRefToAdjacentRegion(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt() != 0, pAction->getParameter(3)->getInt() != 0);
+		return;
+	case ScriptAction::LIVING_WORLD_ORDER_ARMY_MOVE_TO_ADJACENT_REGION:
+		rva003C39B8(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::CHANGE_BURN_RATE_AT_WAYPOINT:
+		rva003BD3CB((void *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::CHANGE_BURN_RATE_IN_AREA:
+		Rva003C3A3FSet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
+		return;
+	case ScriptAction::CREATE_DELAYED_CARRYOVER_UNIT_AT_WAYPOINT:
+		doCreateDelayedCarryoverUnitAtWaypoint(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::CREATE_UNIT_REVIVAL_ENTRY_FROM_DELAYED_CARRYOVER_HERO:
+		doCreateUnitRevivalEntryFromDelayedCarryoverHero(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
+		return;
+	case ScriptAction::CREATE_UNIT_REVIVAL_ENTRY:
+		doCreateUnitRevivalEntry(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), -1);
+		break;
+	case ScriptAction::CREATE_UNIT_REVIVAL_ENTRY_AT_LEVEL:
+		doCreateUnitRevivalEntry(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		return;
+	case ScriptAction::ENABLE_SPELL_STORE:
+		Rva003BD405Set(1);
+		break;
+	case ScriptAction::DISABLE_SPELL_STORE:
+		Rva003BD405Set(0);
+		return;
+	case ScriptAction::ENABLE_OBJECTIVES_SCREEN:
+		Rva003BD412Set(1);
+		break;
+	case ScriptAction::DISABLE_OBJECTIVES_SCREEN:
+		Rva003BD412Set(0);
+		return;
+	case ScriptAction::CLOSE_OBJECTIVES_SCREEN:
+		Rva004E400DEnable();
+		return;
+	case ScriptAction::ENABLE_PLANNING_MODE:
+		doEnablePlanningMode(1);
+		break;
+	case ScriptAction::DISABLE_PLANNING_MODE:
+		doEnablePlanningMode(0);
+		return;
+	case ScriptAction::FLASH_SPELL_STORE_BUTTON:
+		doFlashSpellStoreButton(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::FLASH_OBJECTIVES_BUTTON:
+		doFlashObjectivesButton(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::FLASH_PLANNING_MODE_BUTTON:
+		doFlashPlanningModeButton(pAction->getParameter(0)->getInt());
+		return;
+	case ScriptAction::DISPLAY_NOTIFICATION_BOX:
+		doDisplayNotificationBox(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt(), AsciiString::TheEmptyString);
+		break;
+	case ScriptAction::DISPLAY_NOTIFICATION_BOX_WITH_OBJECT_TYPE_IMAGE_OVERRIDE:
+		doDisplayNotificationBox(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt(), pAction->getParameter(3)->getString());
+		return;
+	case ScriptAction::SELECT_BUILDER_BUTTON_FLASH:
+		doSelectBuilderButtonFlash(pAction->getParameter(0)->getInt());
+		return;
+	default:
+		return;
+	}
+}
+
 

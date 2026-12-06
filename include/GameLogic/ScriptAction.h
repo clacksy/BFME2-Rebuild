@@ -643,6 +643,7 @@ public:
 	Parameter *getParameter(Int ndx) { if (ndx >= 0 && ndx < m_numParms) return m_parms[ndx]; return 0; }
 	Parameter *getParameter(Int ndx) const { if (ndx >= 0 && ndx < m_numParms) return m_parms[ndx]; return 0; }
 	Int getActionType() const { return m_actionType; }
+	Bool isEnabled() const { return m_tail; }	// getUiText prints "(DISABLED) " when it is clear; executeAction skips the action
 	ScriptAction *getNext() const { return m_nextAction; }
 	void setNextAction(ScriptAction *next) { m_nextAction = next; }
 
@@ -654,7 +655,7 @@ protected:
 	Parameter *m_parms[12];							// +0x0C
 	ScriptAction *m_nextAction;						// +0x3C
 	Bool m_hasWarnings;								// +0x40 (constructors clear it)
-	unsigned char m_tail;							// +0x41 (constructors set it to 1)
+	Bool m_tail;									// +0x41 (constructors set it to 1)
 	char m_pad42[2];								// +0x42
 	Int m_bfmeTail;									// +0x44 (constructors clear it)
 };

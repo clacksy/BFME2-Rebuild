@@ -177,7 +177,8 @@ public:
 	RGBColor m_terrainAmbient[MAX_GLOBAL_LIGHTS];		// +0x8D8
 	RGBColor m_terrainDiffuse[MAX_GLOBAL_LIGHTS];		// +0x8FC
 	Coord3D m_terrainLightPos[MAX_GLOBAL_LIGHTS];		// +0x920
-	unsigned char m_unk0x944[0x10];
+	unsigned char m_unk0x944[0xC];
+	Real m_cameraClipDepthMultiplier;                      // set by the script action SET_CAMERA_CLIP_DEPTH_MULTIPLIER
 	Real m_humanSoloPlayerHealthBonusEasy;                 // +0x954 HumanSoloPlayerHealthBonus_Easy; percent
 	Real m_humanSoloPlayerHealthBonusNormal;               // +0x958 HumanSoloPlayerHealthBonus_Normal; percent
 	Real m_humanSoloPlayerHealthBonusHard;                 // +0x95C HumanSoloPlayerHealthBonus_Hard; percent
@@ -392,7 +393,9 @@ public:
 	Bool m_checkDuplicateCommandIDs;                       // +0xD24 set to 1 by the ctor 0x00236EB4; CommandIDHistory::accept 0x004D2164 skips the duplicate filter when clear
 	unsigned char m_unk0xD25[0xF];
 	Bool m_unk0xD34;                                       // +0xD34 W3DView::draw skips the one-pass glow render while it is set
-	unsigned char m_unk0xD35[0x11];
+	unsigned char m_unk0xD35[0xB];
+	Real m_cloudSpeedMultiplier;                          // set by the script action MAP_CHANGE_CLOUD_SPEED
+	unsigned char m_unk0xD44[2];
 	Bool m_unk0xD46;										// +0xD46 set by the command-line parser 0x003B9A29
 	unsigned char m_unk0xD47[1];
 	Int m_unk0xD48;										// +0xD48 set from the next argument by the command-line parser 0x003B9A3D
