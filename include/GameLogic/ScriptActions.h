@@ -335,7 +335,7 @@ public:
   void doZoomCamera(Real zoom, Real sec, Real easeIn, Real easeOut);
   void doModCameraMoveToSelection();	// 0x003BAE04 (Zero Hour's name: the camera's final move to the average position of the selected drawables)
   void doPitchCameraVariant(Real pitch, Real sec, Real easeIn, Real easeOut);	// 0x003BABCB (View slot 60; role name)
-  void doCameraNudge(Parameter *unused);	// 0x003BACCA (two View::scrollBy calls with +-0.0001; role name)
+  void doOversizeTheTerrain(Int amount);	// 0x003BACCA (two View::scrollBy calls with +-0.0001; the amount is unused)
   void doSetupCamera(const AsciiString &waypointName, Real zoom, Real pitch, const AsciiString &lookAtWaypointName);	// 0x003BAD15 (Zero Hour's name)
   void doCameraMotionBlurJump(const AsciiString &waypointName, Bool saturate);	// 0x003BB7FE (Zero Hour's name)
   void doCameraMotionBlur(Bool zoomIn, Bool saturate);	// 0x003BB898 (Zero Hour's name)
@@ -361,7 +361,7 @@ public:
   void doDisableCountdownTimerDisplay();
   void doEnableCountdownTimerDisplay();
 protected:
-  void doTeamAttackNamed(const AsciiString &teamName, const AsciiString &unitName);
+  void doTeamAttackNamed(const AsciiString &teamName, Parameter *unitName);
 public:
   void doSetControlBarOverride(const AsciiString &buttonName, const AsciiString &objectType, Int slot);	// 0x003BCB7A
   void doTeamGuardSupplyCenter(const AsciiString *teamName, Int minSupplies);	// 0x003C1F6C
@@ -370,7 +370,7 @@ public:
   void excludePlayerFromScoreScreen(const AsciiString &playerName);	// 0x003BB6C0
   void doObjectTypeListMaintenance(const AsciiString &objectList, const AsciiString &objectType, Bool addObject);	// 0x003BC9D5
 protected:
-  void doNamedFireWeaponFollowingWaypointPath(const AsciiString &unit, const AsciiString &waypointPath);
+  void doNamedFireWeaponFollowingWaypointPath(Parameter *unit, const AsciiString &waypointPath);
 protected:
   void doAffectObjectPanelFlagsTeam(const AsciiString& teamName, const AsciiString& flagName, Bool enable);
 protected:
@@ -381,7 +381,7 @@ public:
 protected:
   void doPlayerForceEmotion(Parameter *playerParm, Int emotion, Real duration);
 protected:
-  void doUnitSetScriptCondition(const AsciiString &unit, Int kind, Bool set);	// 0x003C0D6A (role name; the map spells it rva003C0D6A)	// 0x003C0D6A
+  void doUnitSetScriptCondition(Parameter *unit, Int kind, Bool set);	// 0x003C0D6A (role name; the map spells it rva003C0D6A)	// 0x003C0D6A
 protected:
   void doTeamSetScriptCondition(const AsciiString &teamName, Int kind, Bool set);	// 0x003C0D90 (role name; the map spells it rva003C0D90)	// 0x003C0D90
 public:
@@ -429,7 +429,7 @@ public:
   void doSetCounterToUnitsDestroyed(Parameter *playerParameter, Parameter *templateParameter, Parameter *counterParameter);	// 0x003C2E61
 protected:
   void doPlaySoundEffect(const AsciiString &sound);
-  void doSoundPlayFromNamed(const AsciiString &sound, const AsciiString &unitName);
+  void doSoundPlayFromNamed(const AsciiString &sound, Parameter *unitName);
   void doSpeechPlay(const AsciiString &speechName, Bool allowOverlap);
 protected:
   void doForceObjectSelection(const AsciiString& teamName, const AsciiString& objectType, Bool centerInView, const AsciiString& audioToPlay);
@@ -467,7 +467,7 @@ public:
 protected:
   void doTeamCaptureNearestUnownedFactionUnit(const AsciiString &teamName);
 protected:
-  void doMoveUnitTowardsNearest(const AsciiString &unitName, const AsciiString &objectType, AsciiString triggerName);
+  void doMoveUnitTowardsNearest(Parameter *unitName, const AsciiString &objectType, AsciiString triggerName);
 protected:
   void doMoveTeamTowardsNearest(const AsciiString &teamName, const AsciiString &objectType, AsciiString triggerName);
 public:
@@ -489,7 +489,7 @@ public:
 public:
   void doMoveCameraByAnimation(const StringBase<char> &);
   void Rva003BB233Set(const AsciiString &, Int);
-  void Rva003BB4BDApply(Parameter *, Real, Real, Real, Int);
+  void Rva003BB4BDApply(Parameter *, Real, Real, Real, const AsciiString &);
   void Rva003BB7E2();
   void Rva003BB7F0();
   void Rva003BBAD3Set();
@@ -505,7 +505,7 @@ public:
   void Rva003BC6C7Set(Int);
   void Rva003BC830Clear(const AsciiString &);
   void Rva003BC86ESet(const AsciiString &, const AsciiString &);
-  void Rva003BC8AFSet(const AsciiString &, Int);
+  void Rva003BC8AFSet(const AsciiString &, const AsciiString &);
   void Rva003BC996Do(Parameter *, const StringBase<char> &, Real);
   void Rva003BCB37Set(const AsciiString &, Int);
   void Rva003BCFC9Set(Bool);
@@ -516,18 +516,18 @@ public:
   void rva003BD34D(Int);
   void rva003BD36F(Int);
   void rva003BD391(Int);
-  void rva003BD3CB(void *, Real, Int);
+  void rva003BD3CB(const AsciiString &, Real, Int);
   void Rva003BD405Set(UnsignedByte);
   void Rva003BD412Set(UnsignedByte);
   void rva003BD598();
   void Rva003BD884Set(Parameter *, const AsciiString *);
-  void rva003BD905(const AsciiString &, const AsciiString &);
-  void rva003BDC65(const AsciiString &, const AsciiString &, Int);
+  void rva003BD905(Parameter *, const AsciiString &);
+  void rva003BDC65(Parameter *, const AsciiString &, Int);
   void rva003BE5C9();
   void rva003BE6CB();
   void rva003BE7ED();
-  void Rva003BEA10Do(const AsciiString *, void *);
-  void Rva003BEB01Do(const AsciiString *, void *);
+  void Rva003BEA10Do(const AsciiString *, const AsciiString *);
+  void Rva003BEB01Do(const AsciiString *, const AsciiString *);
   void Rva003BEBD6Do(const AsciiString *);
   void Rva003BF9C8Do(const AsciiString &);
   void Rva003BF9FADo(const AsciiString &, Real, const AsciiString &);
@@ -555,28 +555,28 @@ public:
   void Rva003C4570Do(const AsciiString &, const AsciiString &);
   void Rva003C45D4Apply(Parameter *, const AsciiString &);
   void rva003C4625(const AsciiString &, Parameter *, const AsciiString &);
-  void rva003C55A6(void *, const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
-  void rva003C56D6(void *, const AsciiString &, const AsciiString &, const AsciiString &);
+  void rva003C55A6(const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
+  void rva003C56D6(const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
   void Rva003C57A9Do(Parameter *, const AsciiString &);
   void Rva003C5825Do(Parameter *, const AsciiString &, const AsciiString &);
-  void Rva003C58C9Do(Parameter *, const AsciiString &, Int);
+  void Rva003C58C9Do(Parameter *, const AsciiString &, const AsciiString &);
   void Rva003C5A00Do(const AsciiString &, const AsciiString &, Real, Real);
   void Rva003C6A0EDo(Parameter *, Parameter *, Parameter *);
   void Rva003C6B7BDo(Parameter *, Parameter *, Parameter *);
   void Rva003C6D4FDo(Parameter *, Parameter *, Parameter *);
   void rva003C739D(Parameter *, Parameter *, Parameter *, Parameter *, Parameter *);
   void rva003C7914(const AsciiString &, Parameter *);
-  void Rva003C7A30Do(Parameter *, Int);
-  void Rva003C7AF3Do(Parameter *, Int);
+  void Rva003C7A30Do(Parameter *, const AsciiString &);
+  void Rva003C7AF3Do(Parameter *, const AsciiString &);
   void Rva003C82EADo(Parameter *, Parameter *);
-  void rva003C951B(const AsciiString &, const AsciiString &, const AsciiString &);
+  void rva003C951B(Parameter *, const AsciiString &, const AsciiString &);
   void doAttackMoveTeamTowardsNearest(const AsciiString &, const AsciiString &, const AsciiString &);
   void Rva003C9C0AAttack(Parameter *, Int);
   void rva003C9D0D(const AsciiString &, Real);
 protected:
   void rva003BA943(Parameter *, Bool);
   void doSellBuildingOnFoundation(Parameter *);
-  void doBuildBuildingOnFoundation(const AsciiString &, const AsciiString &);
+  void doBuildBuildingOnFoundation(const AsciiString &, Parameter *);
   void rva003BD306(Parameter *, Bool);
   void doUnpackBase(Parameter *, const AsciiString *, Int);
   void doBuildBaseBuilding(const AsciiString &, Parameter *, const AsciiString &);
@@ -594,7 +594,7 @@ protected:
   void rva003C4751(Parameter *);
   void rva003C49AE(Parameter *, Parameter *);
   void doDisplayNotificationBox(const AsciiString &, const AsciiString &, Int, const AsciiString &);
-  void rva003C596A(const AsciiString &, const AsciiString &, Real, Real);
+  void rva003C596A(Parameter *, const AsciiString &, Real, Real);
   void doRemoveCommandBarButton(const AsciiString &, const AsciiString &);
   void doSetCounterToThreatFinderThreat(const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
   void rva003C5F1B(ScriptAction *, Parameter *, Parameter *, Parameter *, Bool);

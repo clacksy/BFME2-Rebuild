@@ -272,7 +272,7 @@ void ScriptActions::doPitchCameraDegrees(Real degrees, Real sec, Real easeIn, Re
 }
 
 // FUNCTION: BFME2 0x003BACCA size=75 name=?Rva003BACCA@ScriptActions@@QAEXPAVParameter@@@Z evidence=?:placeholder tier=B hypothesis:cohesion
-void ScriptActions::doCameraNudge(Parameter *unused)
+void ScriptActions::doOversizeTheTerrain(Int amount)
 {
 	Coord2D delta;
 	delta.y = delta.x = 0.0001f;
@@ -2011,9 +2011,9 @@ void ScriptActions::doPlaySoundEffectAt(const AsciiString &sound, const AsciiStr
 }
 
 // FUNCTION: BFME2 0x003BD72F size=179 name=?doSoundPlayFromNamed@ScriptActions@@IAEXABVAsciiString@@0@Z evidence=N:ledger tier=A
-void ScriptActions::doSoundPlayFromNamed(const AsciiString &sound, const AsciiString &unitName)
+void ScriptActions::doSoundPlayFromNamed(const AsciiString &sound, Parameter *unitName)
 {
-	Object *unit = TheScriptEngine->getUnitNamed((Parameter *)&unitName);
+	Object *unit = TheScriptEngine->getUnitNamed(unitName);
 	if (!unit)
 		return;
 	AudioEventInfoRef info = TheAudio->findAudioEventInfo(sound);
@@ -3212,9 +3212,9 @@ static void setScriptModelConditionByKind(Object *obj, Int kind, Bool set)
 }
 
 // FUNCTION: BFME2 0x003C0D6A size=38 name=?rva003C0D6A@ScriptActions@@IAEXABVAsciiString@@H_N@Z evidence=?:placeholder tier=A
-void ScriptActions::doUnitSetScriptCondition(const AsciiString &unit, Int kind, Bool set)	// the map spells the first parameter as a reference; retail passes the Parameter * to getUnitNamed
+void ScriptActions::doUnitSetScriptCondition(Parameter *unit, Int kind, Bool set)
 {
-	Object *obj = TheScriptEngine->getUnitNamed((Parameter *)&unit);
+	Object *obj = TheScriptEngine->getUnitNamed(unit);
 	if (obj)
 		setScriptModelConditionByKind(obj, kind, set);
 }
@@ -4188,12 +4188,12 @@ void ScriptActions::doTeamSetObjectStatus(Parameter *teamParm, ObjectStatusTypes
 // FUNCTION: BFME2 0x003C3B4A size=51 name=?rva003C3B4A@Rva003BE5C9@@QAEXXZ evidence=?:placeholder tier=A
 
 // FUNCTION: BFME2 0x003C3B7D size=141 name=?doTeamAttackNamed@ScriptActions@@IAEXABVAsciiString@@0@Z evidence=N:ledger tier=A
-void ScriptActions::doTeamAttackNamed(const AsciiString &teamName, const AsciiString &unitName)	// the map spells the second parameter const AsciiString &; retail passes it on as the Parameter * it is
+void ScriptActions::doTeamAttackNamed(const AsciiString &teamName, Parameter *unitName)
 {
 	Team *theTeam = TheScriptEngine->getTeamNamed(teamName, false);
 	if (!theTeam)
 		return;
-	Object *theVictim = TheScriptEngine->getUnitNamed((Parameter *)&unitName);
+	Object *theVictim = TheScriptEngine->getUnitNamed(unitName);
 	if (!theVictim)
 		return;
 	AIGroup *theGroup = TheAI->createGroup();
@@ -5483,9 +5483,9 @@ void ScriptActions::doNamedIdle(Parameter *unit)
 }
 
 // FUNCTION: BFME2 0x003C9206 size=146 name=?doNamedFireWeaponFollowingWaypointPath@ScriptActions@@IAEXABVAsciiString@@0@Z evidence=N:ledger tier=B hypothesis:cohesion
-void ScriptActions::doNamedFireWeaponFollowingWaypointPath(const AsciiString &unit, const AsciiString &waypointPath)	// the map spells the first parameter as a reference; retail passes the Parameter * to getUnitNamed
+void ScriptActions::doNamedFireWeaponFollowingWaypointPath(Parameter *unit, const AsciiString &waypointPath)
 {
-	Object *theUnit = TheScriptEngine->getUnitNamed((Parameter *)&unit);
+	Object *theUnit = TheScriptEngine->getUnitNamed(unit);
 	if (!theUnit)
 		return;
 	const Coord3D *unitPos = theUnit->getPosition();
@@ -5574,9 +5574,9 @@ void ScriptActions::doTeamGuardForFramecount(const AsciiString &teamName, Int fr
 }
 
 // FUNCTION: BFME2 0x003C9404 size=279 name=?doMoveUnitTowardsNearest@ScriptActions@@IAEXABVAsciiString@@0V2@@Z evidence=N:ledger tier=B hypothesis:cohesion
-void ScriptActions::doMoveUnitTowardsNearest(const AsciiString &unitName, const AsciiString &objectType, AsciiString triggerName)
+void ScriptActions::doMoveUnitTowardsNearest(Parameter *unitName, const AsciiString &objectType, AsciiString triggerName)
 {
-	Object *unit = TheScriptEngine->getUnitNamed((Parameter *)&unitName);
+	Object *unit = TheScriptEngine->getUnitNamed(unitName);
 	if (!unit)
 		return;
 
@@ -5790,7 +5790,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 	switch (pAction->getActionType())
 	{
 	case ScriptAction::BUILD_BUILDING_ON_FOUNDATION:
-		doBuildBuildingOnFoundation(pAction->getParameter(0)->getString(), *(const AsciiString *)pAction->getParameter(1));
+		doBuildBuildingOnFoundation(pAction->getParameter(0)->getString(), pAction->getParameter(1));
 		return;
 	case ScriptAction::DEBUG_MESSAGE_BOX:
 		doDebugMessage(pAction->getParameter(0)->getString(), true);
@@ -5802,10 +5802,10 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doDamageTeamMembers(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal());
 		return;
 	case ScriptAction::MOVE_TEAM_TO:
-		Rva003BEA10Do(&pAction->getParameter(0)->getString(), (void *)&pAction->getParameter(1)->getString());
+		Rva003BEA10Do(&pAction->getParameter(0)->getString(), &pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::ATTACK_MOVE_TEAM_TO:
-		Rva003BEB01Do(&pAction->getParameter(0)->getString(), (void *)&pAction->getParameter(1)->getString());
+		Rva003BEB01Do(&pAction->getParameter(0)->getString(), &pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::ATTACK_MOVE_TEAM_TO_NAMED_OBJECT:
 		rva003C7914(pAction->getParameter(0)->getString(), pAction->getParameter(1));
@@ -5814,10 +5814,10 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		Rva003BEBD6Do(&pAction->getParameter(0)->getString());
 		return;
 	case ScriptAction::MOVE_NAMED_UNIT_TO:
-		Rva003C7A30Do(pAction->getParameter(0), (Int)&pAction->getParameter(1)->getString());
+		Rva003C7A30Do(pAction->getParameter(0), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::ATTACK_MOVE_NAMED_UNIT_TO:
-		Rva003C7AF3Do(pAction->getParameter(0), (Int)&pAction->getParameter(1)->getString());
+		Rva003C7AF3Do(pAction->getParameter(0), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::TEAM_SET_STATE:
 		doSetTeamState(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
@@ -5931,7 +5931,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doStopCameraFollowUnit();
 		return;
 	case ScriptAction::OVERSIZE_TERRAIN:
-		doCameraNudge((Parameter *)pAction->getParameter(0)->getInt());
+		doOversizeTheTerrain(pAction->getParameter(0)->getInt());
 		return;
 	case ScriptAction::CAMERA_MOD_LOOK_TOWARD:
 		doModCameraLookToward(&pAction->getParameter(0)->getString());
@@ -6076,7 +6076,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doTeamAttackArea(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::TEAM_ATTACK_NAMED:
-		doTeamAttackNamed(pAction->getParameter(0)->getString(), *(const AsciiString *)pAction->getParameter(1));
+		doTeamAttackNamed(pAction->getParameter(0)->getString(), pAction->getParameter(1));
 		return;
 	case ScriptAction::TEAM_LOAD_TRANSPORTS:
 		doLoadAllTransports(pAction->getParameter(0)->getString());
@@ -6208,7 +6208,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doTeamPanic(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::NAMED_SHOCK:
-		Rva003BB4BDApply(pAction->getParameter(0), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), (Int)&pAction->getParameter(4)->getString());
+		Rva003BB4BDApply(pAction->getParameter(0), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal(), pAction->getParameter(4)->getString());
 		return;
 	case ScriptAction::NAMED_KILL:
 		doNamedKill(pAction->getParameter(0));
@@ -6258,7 +6258,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doMoviePlayRadar(pAction->getParameter(0)->getString());
 		return;
 	case ScriptAction::SOUND_PLAY_NAMED:
-		doSoundPlayFromNamed(pAction->getParameter(0)->getString(), *(const AsciiString *)pAction->getParameter(1));
+		doSoundPlayFromNamed(pAction->getParameter(0)->getString(), pAction->getParameter(1));
 		return;
 	case ScriptAction::SPEECH_PLAY:
 		doSpeechPlay(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt() != 0);
@@ -6596,10 +6596,10 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doSkirmishFireSpecialPowerAtMostCost(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::FIRE_SPECIAL_POWER_ON_NEAREST_OBJECTTYPE:
-		rva003C56D6((void *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
+		rva003C56D6(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString());
 		return;
 	case ScriptAction::FIRE_SPECIAL_POWER_ON_NEAREST_OBJECTTYPE_BY_PLAYER:
-		rva003C55A6((void *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString(), pAction->getParameter(4)->getString());
+		rva003C55A6(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString(), pAction->getParameter(3)->getString(), pAction->getParameter(4)->getString());
 		return;
 	case ScriptAction::FIRE_SPECIAL_POWER_ON_TEAM:
 		doFireSpecialPowerAtTeamPosition(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
@@ -6650,7 +6650,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doPlayerRemoveOverrideRelationToTeam(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::NAMED_FIRE_WEAPON_FOLLOWING_WAYPOINT_PATH:
-		doNamedFireWeaponFollowingWaypointPath(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString());
+		doNamedFireWeaponFollowingWaypointPath(pAction->getParameter(0), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::NAMED_USE_COMMANDBUTTON_ABILITY:
 		Rva003C57A9Do(pAction->getParameter(0), pAction->getParameter(1)->getString());
@@ -6659,16 +6659,16 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		Rva003C5825Do(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
 		return;
 	case ScriptAction::NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:
-		Rva003C58C9Do(pAction->getParameter(0), pAction->getParameter(1)->getString(), (Int)&pAction->getParameter(2)->getString());
+		Rva003C58C9Do(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
 		return;
 	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_UNIT:
-		rva003BD905(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString());
+		rva003BD905(pAction->getParameter(0), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_GARRISONED_BUILDING:
 		doNamedUseCommandButtonOnNearestGarrisonedBuilding(pAction->getParameter(0), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_KINDOF:
-		rva003BDC65(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
+		rva003BDC65(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getInt());
 		return;
 	case ScriptAction::NAMED_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING:
 		doNamedUseCommandButtonOnNearestEnemyBuilding(pAction->getParameter(0), pAction->getParameter(1)->getString());
@@ -6740,13 +6740,13 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		doUnitIdleForFramecount(pAction->getParameter(0), pAction->getParameter(1)->getInt(), false);
 		return;
 	case ScriptAction::UNIT_SET_MODELCONDITION:
-		doUnitSetScriptCondition(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt() != 0);
+		doUnitSetScriptCondition(pAction->getParameter(0), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt() != 0);
 		return;
 	case ScriptAction::TEAM_SET_MODELCONDITION:
 		doTeamSetScriptCondition(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt(), pAction->getParameter(2)->getInt() != 0);
 		return;
 	case ScriptAction::UNIT_SET_MODELCONDITION_FOR_DURATION:
-		rva003C596A(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
+		rva003C596A(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
 		return;
 	case ScriptAction::TEAM_SET_MODELCONDITION_FOR_DURATION:
 		Rva003C5A00Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getReal(), pAction->getParameter(3)->getReal());
@@ -6831,10 +6831,10 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		return;
 	}
 	case ScriptAction::UNIT_MOVE_TOWARDS_NEAREST_OBJECT_TYPE:
-		doMoveUnitTowardsNearest(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
+		doMoveUnitTowardsNearest(pAction->getParameter(0), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
 		return;
 	case ScriptAction::UNIT_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE:
-		rva003C951B(*(const AsciiString *)pAction->getParameter(0), pAction->getParameter(1)->getString(), AsciiString::TheEmptyString);
+		rva003C951B(pAction->getParameter(0), pAction->getParameter(1)->getString(), AsciiString::TheEmptyString);
 		return;
 	case ScriptAction::TEAM_MOVE_TOWARDS_NEAREST_OBJECT_TYPE:
 		doMoveTeamTowardsNearest(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString(), pAction->getParameter(2)->getString());
@@ -7024,7 +7024,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		Rva003BC86ESet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::PLAYER_REMOVE_LIGHT_POINT_LEVEL:
-		Rva003BC8AFSet(pAction->getParameter(0)->getString(), (Int)&pAction->getParameter(1)->getString());
+		Rva003BC8AFSet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::TEAM_GIVE_EXPERIENCE_LEVEL:
 		Rva003C4570Do(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
@@ -7398,7 +7398,7 @@ void ScriptActions::executeAction(ScriptAction *pAction)
 		rva003C39B8(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getString());
 		return;
 	case ScriptAction::CHANGE_BURN_RATE_AT_WAYPOINT:
-		rva003BD3CB((void *)&pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getInt());
+		rva003BD3CB(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getReal(), pAction->getParameter(2)->getInt());
 		return;
 	case ScriptAction::CHANGE_BURN_RATE_IN_AREA:
 		Rva003C3A3FSet(pAction->getParameter(0)->getString(), pAction->getParameter(1)->getInt());
