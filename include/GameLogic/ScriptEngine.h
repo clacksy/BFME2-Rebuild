@@ -165,6 +165,7 @@ public:
 	Script *findScriptNamed(const AsciiString &name, AsciiString *scopedName);	// 0x00357130 (findScript with the name passed by reference)
 	void runSubroutine(const AsciiString &scope, const AsciiString &name, Team *team);	// 0x0020C140 (callSubroutine for a team: the group or script named in the scope runs as the team's, its controlling player the current player)
 	void initTemplateNameKeys();			// 0x00204D87
+	void setToppleDirection(const AsciiString &objectName, const Coord3D *direction);	// Zero Hour's name: stores or clears the scripted topple target of the named object
 	void adjustToppleDirection(Object *object, Coord3D *direction);	// 0x00357340 (a named object with a scripted topple target topples towards it)
 	void adjustToppleDirection(Object *object, Coord2D *direction);	// 0x00357C1F
 	void addActionTemplateInfo(Template *actionTemplate);	// 0x00205A2B (an INI entry overrides the UI name, second UI name and help text of the action template with the same internal name)

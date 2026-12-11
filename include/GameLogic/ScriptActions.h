@@ -37,7 +37,7 @@ class ScriptActions : public ScriptActionsInterface {
 public:
   void doRotateCameraToAngle(Real degrees, Real sec, Real easeIn, Real easeOut);	// 0x003BAF1D
   void doMoveCameraAlongWaypointPath(const AsciiString &pathLabel, Real sec, Real cameraStutterSec, Real easeIn, Real easeOut, Real unk, Int mode);	// 0x003BB0C7
-  void doRadarCreateEvent(Coord3D *position, void *eventType);	// 0x003BB76E
+  void doRadarCreateEvent(Coord3D *position, Int eventType);	// 0x003BB76E
   void doStopPlayingSound(const AsciiString &soundName);	// 0x003BC510
   ScriptActions();
   virtual ~ScriptActions();	// slot 0, 0x003BD582 (deleting 0x003BE5AD)
@@ -153,7 +153,7 @@ public:
 public:
   void doNamedGuardNamed(Parameter *, Parameter *);	// 0x003C89D1
 protected:
-  void doTeamSetObjectStatus(Parameter *, ObjectStatusTypes, Bool);	// 0x003C38EF
+  void doTeamSetObjectStatus(Parameter *, Int, Bool);	// 0x003C38EF
   void doUnitReceiveUpgrade(Parameter *, const AsciiString &);	// 0x003BE26D
 public:
   void doTeamExitAllBuildings(const AsciiString &);	// 0x003C8E2B
@@ -196,9 +196,9 @@ public:
 public:
   void doNamedSetHeld(Parameter *unit, Bool held);	// 0x003BBF23
 protected:
-  void doTeamSetOverrideRelationToTeam(const AsciiString &, const AsciiString &, Object *);
+  void doTeamSetOverrideRelationToTeam(const AsciiString &, const AsciiString &, Int);
 public:
-  void doTeamSetOverrideRelationToPlayer(const AsciiString &, const AsciiString &, Object *);
+  void doTeamSetOverrideRelationToPlayer(const AsciiString &, const AsciiString &, Int);
 public:
   void doTeamUseCommandButtonOnNamed(const AsciiString &teamName, const AsciiString &commandButtonName, Parameter *unit);	// 0x003C1020
   void doTeamGuardTeam(const AsciiString &teamName, const AsciiString &targetTeamName);	// 0x003C2A29
@@ -294,9 +294,9 @@ public:
   void doRevealMapAtWaypoint(const AsciiString &waypointName, Real radius, const AsciiString &playerName, const AsciiString &revealName);	// 0x003BC9E0
   void doRevealMapAtWaypointPermanent(const AsciiString &waypointName, const AsciiString &playerName, const AsciiString &revealName);	// 0x003BCA12
   void doCameraShakeAtWaypoint(const AsciiString &waypointName, Real power, Real duration, Real radius);	// 0x003BCAF6
-  void bfmeGoFGE(void *unit, void *status, Bool set);
+  void bfmeGoFGE(Parameter *unit, Int status, Bool set);
 public:
-  void doNamedStopSpecialPowerCountdown(Parameter *unit, const AsciiString &specialPower, void *stop);
+  void doNamedStopSpecialPowerCountdown(Parameter *unit, const AsciiString &specialPower, Bool stop);
   void doNamedFireSpecialPowerAtWaypoint(Parameter *unit, const AsciiString &specialPower, void *waypoint);
   void doNamedFireSpecialPowerAtNamed(Parameter *unit, const AsciiString &specialPower, const AsciiString &target);
 protected:
@@ -343,7 +343,7 @@ public:
   void doZoomCamera(Real zoom, Real sec, Real easeIn, Real easeOut);
   void doModCameraMoveToSelection();	// 0x003BAE04 (Zero Hour's name: the camera's final move to the average position of the selected drawables)
   void doPitchCameraVariant(Real pitch, Real sec, Real easeIn, Real easeOut);	// 0x003BABCB (View slot 60; role name)
-  void doCameraNudge(Parameter *unused);	// 0x003BACCA (two View::scrollBy calls with +-0.0001; role name)
+  void doOversizeTheTerrain(Int amount);	// 0x003BACCA (two View::scrollBy calls with +-0.0001; the amount is unused)
   void doSetupCamera(const AsciiString &waypointName, Real zoom, Real pitch, const AsciiString &lookAtWaypointName);	// 0x003BAD15 (Zero Hour's name)
   void doCameraMotionBlurJump(const AsciiString &waypointName, Bool saturate);	// 0x003BB7FE (Zero Hour's name)
   void doCameraMotionBlur(Bool zoomIn, Bool saturate);	// 0x003BB898 (Zero Hour's name)
@@ -362,23 +362,23 @@ public:
 protected:
   void doNamedAttackFollowWaypoints(Parameter *unit, const AsciiString &pathLabel);
   void doNamedFollowWaypointsExact(Parameter *unit, const AsciiString &pathLabel);
-  void doTeamFollowWaypointsExact(const AsciiString& teamName, Int waypointPathLabel, Bool asTeam);
+  void doTeamFollowWaypointsExact(const AsciiString& teamName, const AsciiString& waypointPathLabel, Bool asTeam);
 public:
-  void bfmeLinkObjectsA70(void *oldOwnerName, void *newOwnerName);	// (map ledger name; hands the first player's assets to the second)
+  void bfmeLinkObjectsA70(const AsciiString &oldOwnerName, const AsciiString &newOwnerName);	// (map ledger name; hands the first player's assets to the second)
 public:
   void doDisableCountdownTimerDisplay();
   void doEnableCountdownTimerDisplay();
 protected:
-  void doTeamAttackNamed(const AsciiString &teamName, const AsciiString &unitName);
+  void doTeamAttackNamed(const AsciiString &teamName, Parameter *unitName);
 public:
   void doSetControlBarOverride(const AsciiString &buttonName, const AsciiString &objectType, Int slot);	// 0x003BCB7A
   void doTeamGuardSupplyCenter(const AsciiString *teamName, Int minSupplies);	// 0x003C1F6C
-  void doPlayerSetOverrideRelationToTeam(const AsciiString& playerName, const AsciiString& otherTeam, Object *relation);	// (the map's third parameter type; the value is a Relationship)
+  void doPlayerSetOverrideRelationToTeam(const AsciiString& playerName, const AsciiString& otherTeam, Int relation);	// the value is a Relationship
 public:
   void excludePlayerFromScoreScreen(const AsciiString &playerName);	// 0x003BB6C0
   void doObjectTypeListMaintenance(const AsciiString &objectList, const AsciiString &objectType, Bool addObject);	// 0x003BC9D5
 protected:
-  void doNamedFireWeaponFollowingWaypointPath(const AsciiString &unit, const AsciiString &waypointPath);
+  void doNamedFireWeaponFollowingWaypointPath(Parameter *unit, const AsciiString &waypointPath);
 protected:
   void doAffectObjectPanelFlagsTeam(const AsciiString& teamName, const AsciiString& flagName, Bool enable);
 protected:
@@ -389,7 +389,7 @@ public:
 protected:
   void doPlayerForceEmotion(Parameter *playerParm, Int emotion, Real duration);
 protected:
-  void doUnitSetScriptCondition(const AsciiString &unit, Int kind, Bool set);	// 0x003C0D6A (role name; the map spells it rva003C0D6A)	// 0x003C0D6A
+  void doUnitSetScriptCondition(Parameter *unit, Int kind, Bool set);	// 0x003C0D6A (role name; the map spells it rva003C0D6A)	// 0x003C0D6A
 protected:
   void doTeamSetScriptCondition(const AsciiString &teamName, Int kind, Bool set);	// 0x003C0D90 (role name; the map spells it rva003C0D90)	// 0x003C0D90
 public:
@@ -410,10 +410,10 @@ protected:
 public:
   void doEvaEnabledDisabled(unsigned char setEnabled);	// 0x003BCA5D (Zero Hour's name; the map spells it Rva003BCA5DSet)	// 0x003BCA5D
 public:
-  void doObjectRadarCreateEvent(Parameter *unitParm, void *eventType);
-  void doTeamRadarCreateEvent(const AsciiString *teamName, void *eventType);
+  void doObjectRadarCreateEvent(Parameter *unitParm, Int eventType);
+  void doTeamRadarCreateEvent(const AsciiString *teamName, Int eventType);
 public:
-  void doMilitaryCaption(Int briefing, Real duration);
+  void doMilitaryCaption(const AsciiString &briefing, Real duration);
 public:
   void doBuildUpgrade(const AsciiString &playerName, const AsciiString &upgradeName);	// 0x003BB163
 public:
@@ -440,7 +440,7 @@ public:
   void doSetCounterToUnitsDestroyed(Parameter *playerParameter, Parameter *templateParameter, Parameter *counterParameter);	// 0x003C2E61
 protected:
   void doPlaySoundEffect(const AsciiString &sound);
-  void doSoundPlayFromNamed(const AsciiString &sound, const AsciiString &unitName);
+  void doSoundPlayFromNamed(const AsciiString &sound, Parameter *unitName);
   void doSpeechPlay(const AsciiString &speechName, Bool allowOverlap);
 protected:
   void doForceObjectSelection(const AsciiString& teamName, const AsciiString& objectType, Bool centerInView, const AsciiString& audioToPlay);
@@ -478,7 +478,7 @@ public:
 protected:
   void doTeamCaptureNearestUnownedFactionUnit(const AsciiString &teamName);
 protected:
-  void doMoveUnitTowardsNearest(const AsciiString &unitName, const AsciiString &objectType, AsciiString triggerName);
+  void doMoveUnitTowardsNearest(Parameter *unitName, const AsciiString &objectType, AsciiString triggerName);
 protected:
   void doMoveTeamTowardsNearest(const AsciiString &teamName, const AsciiString &objectType, AsciiString triggerName);
 public:
@@ -506,4 +506,128 @@ public:
   void doNamedUseCommandButtonAbility(Parameter *unit, const AsciiString &ability);
   void doNamedUseCommandButtonAbilityOnNamed(Parameter *unit, const AsciiString &ability, const AsciiString &target);
   void doNamedUseCommandButtonAbilityAtWaypoint(Parameter *unit, const AsciiString &ability, const AsciiString &waypoint);
+public:
+  void doMoveCameraByAnimation(const StringBase<char> &);
+  void Rva003BB233Set(const AsciiString &, Int);
+  void Rva003BB4BDApply(Parameter *, Real, Real, Real, const AsciiString &);
+  void Rva003BB7E2();
+  void Rva003BB7F0();
+  void Rva003BBAD3Set();
+  void Rva003BBC81Set(Bool, Bool, Int);
+  void Rva003BBCB3Set(Bool);
+  void Rva003BBCD2Set(Bool, Bool);
+  void Rva003BC2E4Do(Parameter *, Bool);
+  void Rva003BC582Set(const AsciiString &, Int);
+  void Rva003BC5CESet(const AsciiString &, Int);
+  void Rva003BC626Set(const AsciiString &, Int);
+  void Rva003BC67ASet(const AsciiString &, Int);
+  void Rva003BC6C7Set(Int);
+  void Rva003BC830Clear(const AsciiString &);
+  void Rva003BC86ESet(const AsciiString &, const AsciiString &);
+  void Rva003BC8AFSet(const AsciiString &, const AsciiString &);
+  void Rva003BC996Do(Parameter *, const StringBase<char> &, Real);
+  void Rva003BCB37Set(const AsciiString &, Int);
+  void Rva003BCFC9Set(Bool);
+  void Rva003BD0C8Set(const AsciiString &, UnsignedByte);
+  void rva003BD32B(Int);
+  void rva003BD34D(Int);
+  void rva003BD36F(Int);
+  void rva003BD391(Int);
+  void Rva003BD405Set(UnsignedByte);
+  void Rva003BD412Set(UnsignedByte);
+  void rva003BD598();
+  void Rva003BD884Set(Parameter *, const AsciiString *);
+  void rva003BD905(Parameter *, const AsciiString &);
+  void rva003BDC65(Parameter *, const AsciiString &, Int);
+  void rva003BE5C9();
+  void rva003BE6CB();
+  void rva003BE7ED();
+  void Rva003BEA10Do(const AsciiString *, const AsciiString *);
+  void Rva003BEB01Do(const AsciiString *, const AsciiString *);
+  void Rva003BEBD6Do(const AsciiString *);
+  void Rva003BF9C8Do(const AsciiString &);
+  void Rva003C0308Do(const AsciiString &, Bool, Bool, Int, const AsciiString &, Int);
+  void Rva003C0425Do(const AsciiString &, Bool, Bool, Int, const AsciiString &, Int);
+  void Rva003C0DE1Do(const AsciiString &, Bool);
+  void Rva003C1E8CSet(const AsciiString &, Int);
+  void Rva003C1EC2Set(const AsciiString &, Int);
+  void Rva003C1F0A(const AsciiString &, const StringBase<char> &, Real);
+  void rva003C1FDE(const AsciiString &, Bool);
+  void Rva003C21E5Do(const AsciiString *, Int, const AsciiString *, const AsciiString *);
+  void Rva003C2260Do(const AsciiString &, Int);
+  void Rva003C239FDo(const AsciiString &, Int, Parameter *);
+  void rva003C2662(const AsciiString &, const AsciiString &);
+  void rva003C276A(const AsciiString &, const AsciiString &, Parameter *);
+  void Rva003C2A9FDo(const AsciiString &, Int);
+  void Rva003C31F3Do(const AsciiString &, const AsciiString &, Bool);
+  void rva003C33C9(Parameter *, Parameter *, Parameter *, Parameter *, Bool);
+  void Rva003C35AADo(const AsciiString *, Bool, Bool);
+  void Rva003C388EDo(Parameter *, Bool);
+  void Rva003C3A3FSet(const AsciiString &, Int);
+  void rva003C3B4A();
+  void rva003C42B9(Parameter *, const AsciiString &, const AsciiString &);
+  void Rva003C4570Do(const AsciiString &, const AsciiString &);
+  void Rva003C45D4Apply(Parameter *, const AsciiString &);
+  void rva003C4625(const AsciiString &, Parameter *, const AsciiString &);
+  void rva003C55A6(const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
+  void rva003C56D6(const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
+  void Rva003C5A00Do(const AsciiString &, const AsciiString &, Real, Real);
+  void Rva003C6A0EDo(Parameter *, Parameter *, Parameter *);
+  void Rva003C6B7BDo(Parameter *, Parameter *, Parameter *);
+  void Rva003C6D4FDo(Parameter *, Parameter *, Parameter *);
+  void rva003C739D(Parameter *, Parameter *, Parameter *, Parameter *, Parameter *);
+  void Rva003C7A30Do(Parameter *, const AsciiString &);
+  void Rva003C7AF3Do(Parameter *, const AsciiString &);
+  void Rva003C82EADo(Parameter *, Parameter *);
+  void rva003C951B(Parameter *, const AsciiString &, const AsciiString &);
+  void doAttackMoveTeamTowardsNearest(const AsciiString &, const AsciiString &, const AsciiString &);
+  void Rva003C9C0AAttack(Parameter *, Int);
+protected:
+  void rva003BA943(Parameter *, Bool);
+  void rva003BD306(Parameter *, Bool);
+  void doUnpackBase(Parameter *, const AsciiString *, Int);
+  void doBuildBaseBuilding(const AsciiString &, Parameter *, const AsciiString &);
+  void doBuildBaseBuildingInSlot(const AsciiString &, Parameter *, Parameter *, const AsciiString &);
+  void doDisplayCinematicText(const AsciiString &, const AsciiString &, Int);
+  void doSkirmishAttackNearestGroupWithValue(const AsciiString &, Int, Int);
+  void rva003C32CC(const AsciiString &, const AsciiString &, Bool);
+  void rva003C3609(Parameter *);
+  void doUnitAssimilateWithFirstWalkOnArmy(Parameter *);
+  void rva003C3943(const AsciiString &, const AsciiString &);
+  void rva003C39B8(const AsciiString &, const AsciiString &);
+  void doTeamHuntWithCommandButton(const AsciiString &, const AsciiString &);
+  void doTeamUseCommandButtonOnNearestObjectType(const AsciiString &, const AsciiString &, const AsciiString &);
+  void rva003C4751(Parameter *);
+  void rva003C49AE(Parameter *, Parameter *);
+  void doDisplayNotificationBox(const AsciiString &, const AsciiString &, Int, const AsciiString &);
+  void rva003C596A(Parameter *, const AsciiString &, Real, Real);
+  void doRemoveCommandBarButton(const AsciiString &, const AsciiString &);
+  void doSetCounterToThreatFinderThreat(const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
+  void rva003C5F1B(ScriptAction *, Parameter *, Parameter *, Parameter *, Bool);
+  void rva003C6279(const AsciiString &, const AsciiString &);
+  void doCreateUnitRevivalEntry(const AsciiString &, const AsciiString &, Int);
+  void doKillHordeMembers(Parameter *, Real);
+  void rva003C66F1(const AsciiString &, Parameter *, const AsciiString &, Parameter *, const AsciiString &);
+  void doLivingWorldSetRegionRefToAdjacentRegion(const AsciiString &, const AsciiString &, Bool, Bool);
+  void rva003C6EFC(const AsciiString &, const AsciiString &, Bool);
+  void doCreateReinforcements(const AsciiString &, const AsciiString &, Bool);
+  void doLoadAllTransports(const AsciiString &);
+  void doTransferTeamToPlayer(const AsciiString &, const AsciiString &);
+  void rva003C9E4E(const AsciiString &, const AsciiString &);
+  void doCreateDelayedCarryoverUnitAtWaypoint(const AsciiString &, const AsciiString &, const AsciiString &, const AsciiString &);
+  void doCreateUnitRevivalEntryFromDelayedCarryoverHero(const AsciiString &, const AsciiString &);
+  void rva003CA322(const AsciiString &, Int, const AsciiString &, const AsciiString &);
+  void rva003CA418(const AsciiString &, Int, const AsciiString &);
+public:
+  void doSetToppleDirection(const AsciiString &unitName, const Coord3D *dir);
+  void doDeselectAll();
+  void doCameraStopTetherNamed();
+  void doHideCountdownTimer(AsciiString timerName);
+  void doHideCounter(AsciiString counterName);
+  void Rva003BCA43Do(const AsciiString &lookName);	// the trigger-area twin of doUndoRevealMapAtWaypointPermanent (one body after folding)
+protected:
+  void doBuildBuilding(const AsciiString &buildingType);
+  void doBuildSupplyCenter(const AsciiString &player, const AsciiString &buildingType, Int cash);
+  void doBuildBaseDefense(Bool flank);
+  void doBuildBaseStructure(const AsciiString &buildingType, Bool flank);
 };

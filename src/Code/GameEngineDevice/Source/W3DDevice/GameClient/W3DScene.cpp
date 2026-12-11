@@ -327,7 +327,7 @@ void RTS3DScene::Customized_Render(RenderInfoClass &rinfo)
 		}
 
 		// The terrain is self lit and always visible.
-		if (terrainObject && !TheWritableGlobalData->m_unk0xD35[0xF] && !terrainHidden)
+		if (terrainObject && !TheWritableGlobalData->m_unk0xD44[0] && !terrainHidden)
 		{
 			rinfo.light_environment = NULL;
 			rinfo.Camera.Set_User_Data(this);

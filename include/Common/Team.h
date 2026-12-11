@@ -164,10 +164,10 @@ public:
 	void killTeam();	// 0x003A1D1A
 	bool enableGenericScript(AsciiString const &, AsciiString const &, bool);	// 0x003A1F65
 	void rva003A23A5(int, bool);	// 0x003A23A5
-	void rva003A2CEB(int, Object *);	// 0x003A2CEB
+	void rva003A2CEB(int, Relationship);	// 0x003A2CEB
 	Bool removeOverrideTeamRelationship(NameKeyType teamID);	// 0x003A2897 (ScriptActions 0x003C09DA and 0x003C0A2E)
 	Bool removeOverridePlayerRelationship(Int playerIndex);	// 0x003A28ED
-	void rva003A2D53(int, Object *);	// 0x003A2D53
+	void rva003A2D53(int, Relationship);	// 0x003A2D53
 	void rva003A2DBB(float);	// 0x003A2DBB
 	bool rva003A3717(AsciiString const &);	// 0x003A3717
 	float rva003A3736(float);	// 0x003A3736
