@@ -26,6 +26,54 @@
 #include "GameNetwork/Network.h"
 #include "debug/Debug.h"
 #include "profile/Profile.h"
+#include "Common/SubsystemSlot.h"
+#include "Common/SubsystemLegend.h"
+#include "Common/GlobalData.h"
+#include "Common/GlobalLanguage.h"
+#include "GameClient/GameText.h"
+#include "Common/GameAudio.h"
+#include "GameClient/Eva.h"
+#include "Common/ScienceStore.h"
+#include "Common/Upgrade.h"
+#include "Common/MultiplayerSettings.h"
+#include "Common/TerrainTypeCollection.h"
+#include "GameClient/TerrainRoadCollection.h"
+#include "GameLogic/GlobalWeatherSystem.h"
+#include "Common/FunctionLexicon.h"
+#include "Common/ModuleFactory.h"
+#include "GameLogic/SidesList.h"
+#include "GameLogic/CaveSystem.h"
+#include "GameLogic/RankInfoStore.h"
+#include "Common/PlayerAIType.h"
+#include "Common/PlayerTemplate.h"
+#include "GameClient/ParticleSys.h"
+#include "GameClient/FXListStore.h"
+#include "GameLogic/WeaponStore.h"
+#include "GameLogic/ObjectCreationListStore.h"
+#include "GameLogic/Object/LocomotorStore.h"
+#include "Common/SpecialPowerStore.h"
+#include "GameLogic/DamageFX.h"
+#include "GameLogic/Armor.h"
+#include "Common/BuildAssistant.h"
+#include "GameLogic/EmotionSystem.h"
+#include "Common/ThingFactory.h"
+#include "GameLogic/AiOrdersManager.h"
+#include "GameLogic/LivingWorldManager.h"
+#include "GameLogic/LinearCampaignManager.h"
+#include "GameLogic/AI.h"
+#include "GameLogic/LuaScriptEngine.h"
+#include "Common/TeamFactory.h"
+#include "GameLogic/CrateSystem.h"
+#include "Common/PlayerList.h"
+#include "Common/Radar.h"
+#include "GameLogic/VictoryConditions.h"
+#include "GameClient/MetaMap.h"
+#include "Common/VictorySystem.h"
+#include "GameLogic/FireLogicSystem.h"
+#include "GameLogic/SkirmishAI/SkirmishAIManager.h"
+#include "Common/ActionManager.h"
+#include "Common/GameStateMap.h"
+#include "GameNetwork/GameResultsInterface.h"
 
 // The game engine singleton (retail VA 0x00DFE710; .bss, this object by data order, data_rows tier B).
 extern SubsystemInterface *Rva0134FAA0;
@@ -430,3 +478,116 @@ MapCache::MapCache()
 
 // FUNCTION: BFME2 0x0023054C size=364 name=?rva0023054C@GameEngine@@UAEXXZ evidence=?:placeholder tier=B hypothesis:cohesion
 
+// GameEngine::init creates one slot and one initSubsystem instantiation per
+// subsystem type; retail keeps each slot constructor out of line, so they are
+// instantiated here explicitly.
+template class SubsystemSlot<SubsystemLegend>;
+template void initSubsystem<SubsystemLegend>(SubsystemLegend *&, AsciiString, SubsystemLegend *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GlobalData>;
+template void initSubsystem<GlobalData>(GlobalData *&, AsciiString, GlobalData *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GlobalLanguage>;
+template void initSubsystem<GlobalLanguage>(GlobalLanguage *&, AsciiString, GlobalLanguage *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GameTextInterface>;
+template void initSubsystem<GameTextInterface>(GameTextInterface *&, AsciiString, GameTextInterface *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<AudioManager>;
+template void initSubsystem<AudioManager>(AudioManager *&, AsciiString, AudioManager *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<Eva>;
+template void initSubsystem<Eva>(Eva *&, AsciiString, Eva *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ScienceStore>;
+template void initSubsystem<ScienceStore>(ScienceStore *&, AsciiString, ScienceStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<UpgradeCenter>;
+template void initSubsystem<UpgradeCenter>(UpgradeCenter *&, AsciiString, UpgradeCenter *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<MultiplayerSettings>;
+template void initSubsystem<MultiplayerSettings>(MultiplayerSettings *&, AsciiString, MultiplayerSettings *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<TerrainTypeCollection>;
+template void initSubsystem<TerrainTypeCollection>(TerrainTypeCollection *&, AsciiString, TerrainTypeCollection *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<TerrainRoadCollection>;
+template void initSubsystem<TerrainRoadCollection>(TerrainRoadCollection *&, AsciiString, TerrainRoadCollection *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GlobalWeatherSystem>;
+template void initSubsystem<GlobalWeatherSystem>(GlobalWeatherSystem *&, AsciiString, GlobalWeatherSystem *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<FunctionLexicon>;
+template void initSubsystem<FunctionLexicon>(FunctionLexicon *&, AsciiString, FunctionLexicon *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ModuleFactory>;
+template void initSubsystem<ModuleFactory>(ModuleFactory *&, AsciiString, ModuleFactory *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<MessageStream>;
+template void initSubsystem<MessageStream>(MessageStream *&, AsciiString, MessageStream *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<SidesList>;
+template void initSubsystem<SidesList>(SidesList *&, AsciiString, SidesList *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<CaveSystem>;
+template void initSubsystem<CaveSystem>(CaveSystem *&, AsciiString, CaveSystem *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<RankInfoStore>;
+template void initSubsystem<RankInfoStore>(RankInfoStore *&, AsciiString, RankInfoStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<PlayerAITypeSet>;
+template void initSubsystem<PlayerAITypeSet>(PlayerAITypeSet *&, AsciiString, PlayerAITypeSet *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<PlayerTemplateStore>;
+template void initSubsystem<PlayerTemplateStore>(PlayerTemplateStore *&, AsciiString, PlayerTemplateStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ParticleSystemManager>;
+template void initSubsystem<ParticleSystemManager>(ParticleSystemManager *&, AsciiString, ParticleSystemManager *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<FXListStore>;
+template void initSubsystem<FXListStore>(FXListStore *&, AsciiString, FXListStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<WeaponStore>;
+template void initSubsystem<WeaponStore>(WeaponStore *&, AsciiString, WeaponStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ObjectCreationListStore>;
+template void initSubsystem<ObjectCreationListStore>(ObjectCreationListStore *&, AsciiString, ObjectCreationListStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<LocomotorStore>;
+template void initSubsystem<LocomotorStore>(LocomotorStore *&, AsciiString, LocomotorStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<SpecialPowerStore>;
+template void initSubsystem<SpecialPowerStore>(SpecialPowerStore *&, AsciiString, SpecialPowerStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<DamageFXStore>;
+template void initSubsystem<DamageFXStore>(DamageFXStore *&, AsciiString, DamageFXStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ArmorStore>;
+template void initSubsystem<ArmorStore>(ArmorStore *&, AsciiString, ArmorStore *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<BuildAssistant>;
+template void initSubsystem<BuildAssistant>(BuildAssistant *&, AsciiString, BuildAssistant *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<EmotionSystem>;
+template void initSubsystem<EmotionSystem>(EmotionSystem *&, AsciiString, EmotionSystem *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ThingFactory>;
+template void initSubsystem<ThingFactory>(ThingFactory *&, AsciiString, ThingFactory *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<AiOrdersManager>;
+template void initSubsystem<AiOrdersManager>(AiOrdersManager *&, AsciiString, AiOrdersManager *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<LivingWorldManager>;
+template void initSubsystem<LivingWorldManager>(LivingWorldManager *&, AsciiString, LivingWorldManager *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<LivingWorldLogic>;
+template void initSubsystem<LivingWorldLogic>(LivingWorldLogic *&, AsciiString, LivingWorldLogic *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GameClient>;
+template void initSubsystem<GameClient>(GameClient *&, AsciiString, GameClient *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<LinearCampaignManager>;
+template void initSubsystem<LinearCampaignManager>(LinearCampaignManager *&, AsciiString, LinearCampaignManager *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<AI>;
+template void initSubsystem<AI>(AI *&, AsciiString, AI *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ScriptEngine>;
+template void initSubsystem<ScriptEngine>(ScriptEngine *&, AsciiString, ScriptEngine *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<LuaScriptEngine>;
+template void initSubsystem<LuaScriptEngine>(LuaScriptEngine *&, AsciiString, LuaScriptEngine *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<TeamFactory>;
+template void initSubsystem<TeamFactory>(TeamFactory *&, AsciiString, TeamFactory *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<CrateSystem>;
+template void initSubsystem<CrateSystem>(CrateSystem *&, AsciiString, CrateSystem *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<PlayerList>;
+template void initSubsystem<PlayerList>(PlayerList *&, AsciiString, PlayerList *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GameLogic>;
+template void initSubsystem<GameLogic>(GameLogic *&, AsciiString, GameLogic *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<RecorderClass>;
+template void initSubsystem<RecorderClass>(RecorderClass *&, AsciiString, RecorderClass *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<Radar>;
+template void initSubsystem<Radar>(Radar *&, AsciiString, Radar *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<VictoryConditionsInterface>;
+template void initSubsystem<VictoryConditionsInterface>(VictoryConditionsInterface *&, AsciiString, VictoryConditionsInterface *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<MetaMap>;
+template void initSubsystem<MetaMap>(MetaMap *&, AsciiString, MetaMap *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<HouseColorSystem>;
+template void initSubsystem<HouseColorSystem>(HouseColorSystem *&, AsciiString, HouseColorSystem *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<VictorySystem>;
+template void initSubsystem<VictorySystem>(VictorySystem *&, AsciiString, VictorySystem *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<FireLogicSystem>;
+template void initSubsystem<FireLogicSystem>(FireLogicSystem *&, AsciiString, FireLogicSystem *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<SkirmishAIManager>;
+template void initSubsystem<SkirmishAIManager>(SkirmishAIManager *&, AsciiString, SkirmishAIManager *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<ActionManager>;
+template void initSubsystem<ActionManager>(ActionManager *&, AsciiString, ActionManager *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GameStateMap>;
+template void initSubsystem<GameStateMap>(GameStateMap *&, AsciiString, GameStateMap *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GameState>;
+template void initSubsystem<GameState>(GameState *&, AsciiString, GameState *, Xfer *, const char *, const char *, const char *);
+template class SubsystemSlot<GameResultsInterface>;
+template void initSubsystem<GameResultsInterface>(GameResultsInterface *&, AsciiString, GameResultsInterface *, Xfer *, const char *, const char *, const char *);
