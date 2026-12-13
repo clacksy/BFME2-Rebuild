@@ -164,7 +164,9 @@ public:
 	public:
 		WriteLockClass(DynamicVBAccessClass *vb_access);		// 0x0013AA00
 		~WriteLockClass();										// 0x0013AB00
-		VertexFormatXYZNDUV2 *Get_Formatted_Vertex_Array() { return (VertexFormatXYZNDUV2 *)Vertices; }
+		VertexFormatXYZNDUV2 *Get_Formatted_Vertex_Array() { return static_cast<VertexFormatXYZNDUV2 *>(Vertices); }
+		// The locked vertices as bytes, for writes at the offsets FVFInfoClass reports.
+		unsigned char *Get_Vertex_Bytes() { return static_cast<unsigned char *>(Vertices); }
 	};
 
 	friend class WriteLockClass;

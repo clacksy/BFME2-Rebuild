@@ -16,6 +16,10 @@ public:
 
 	unsigned Get_FVF(void) const { return FVF; }
 	unsigned Get_FVF_Size(void) const { return FVFSize; }
+	// Zero Hour's dx8fvf.h offsets of each field within one vertex.
+	unsigned Get_Location_Offset() const { return PositionOffset; }
+	unsigned Get_Tex_Offset(unsigned int n) const { return TexCoordOffset[n]; }
+	unsigned Get_Diffuse_Offset() const { return DiffuseOffset; }
 	void Get_FVF_Name(StringClass &fvfname) const;
 
 protected:

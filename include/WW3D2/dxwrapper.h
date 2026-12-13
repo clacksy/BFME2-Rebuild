@@ -173,6 +173,9 @@ public:
 	static void Set_Projection_Transform_With_Z_Bias(const Matrix4x4 &matrix, float znear, float zfar);	// 0x00120CD0
 
 	static void Set_Transform(D3DTRANSFORMSTATETYPE transform, const Matrix4x4 &m);			// inline here; out-of-line copy 0x000A68A7
+	// Set_Transform(Matrix4x4) with the state as unsigned long, the type retail's other state setters take;
+	// SegLineRendererClass::Render expands this form in place.
+	template <class M> static void Set_Transform_Unsigned(unsigned long transform, const M &m);
 	static void Set_Transform(D3DTRANSFORMSTATETYPE transform, const Matrix3D &m);			// out-of-line copy 0x0006A553
 	static void Get_Transform(D3DTRANSFORMSTATETYPE transform, Matrix4x4 &m);					// 0x000768FE
 	static void Get_Transform_Inline(D3DTRANSFORMSTATETYPE transform, Matrix4x4 &m);		// Get_Transform expanded in place (ScreenMapperClass::Calculate_Texture_Matrix 0x00186380)
@@ -509,6 +512,33 @@ WWINLINE void DXWrapper::Set_Transform(D3DTRANSFORMSTATETYPE transform, const Ma
 		matrix_changes++;
 		Matrix4x4 transposed = m.Transpose();
 		DX8_SET_TRANSFORM(_Get_D3D_Device8(), transform, &transposed);
+		number_of_DX8_calls++;
+		break;
+	}
+}
+
+template <class M> WWINLINE void DXWrapper::Set_Transform_Unsigned(unsigned long transform, const M &m)
+{
+	switch ((int)transform) {
+	case D3DTS_WORLD:
+		render_state.world = m.Transpose();
+		render_state_changed = (render_state_changed & ~(unsigned)WORLD_IDENTITY) | (unsigned)WORLD_CHANGED;
+		break;
+	case D3DTS_VIEW:
+		render_state.view = m.Transpose();
+		render_state_changed = (render_state_changed & ~(unsigned)VIEW_IDENTITY) | (unsigned)VIEW_CHANGED;
+		break;
+	case D3DTS_PROJECTION:
+		DeviceProjectionMatrix = ProjectionMatrix = m.Transpose();
+		ZFar = 0.0f;
+		ZNear = 0.0f;
+		DX8_SET_TRANSFORM(_Get_D3D_Device8(), D3DTS_PROJECTION, &DeviceProjectionMatrix);
+		number_of_DX8_calls++;
+		break;
+	default:
+		matrix_changes++;
+		M transposed = m.Transpose();
+		DX8_SET_TRANSFORM(_Get_D3D_Device8(), (D3DTRANSFORMSTATETYPE)transform, &transposed);
 		number_of_DX8_calls++;
 		break;
 	}

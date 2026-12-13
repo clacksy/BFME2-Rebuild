@@ -157,6 +157,7 @@ private:
 	friend class MeshMatDescClass;
 	friend class MeshModelClass;
 	friend class PointGroupClass;	// prepare_shader edits the bits in place
+	friend class SegLineRendererClass;	// Render sets the cull, gradient and texturing fields in place
 	void Set_Field(unsigned long mask, unsigned int shift, unsigned int value)
 	{
 		ShaderBits &= ~mask;

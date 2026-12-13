@@ -19,6 +19,7 @@
 #include "WW3D2/TextureAsset.h"
 #include "WW3D2/VertexFormats.h"
 #include "WW3D2/w3d_file.h"
+#include "WWMath/Matrix4.h"
 #include "WWMath/Vector2.h"
 #include "WWMath/Vector3.h"
 #include "WWMath/Vector4.h"
@@ -113,6 +114,55 @@ private:
 		unsigned int Level;		// Subdivision level
 	};
 
+	// Render's segment edges and the per-edge intersection records (Zero Hour seglinerenderer.cpp).
+	enum SegmentEdge {
+		FIRST_EDGE     = 0,
+		TOP_EDGE			= 0,
+		BOTTOM_EDGE		= 1,
+		MAX_EDGE			= 1,
+		NUM_EDGES		= 2
+	};
+	struct LineSegment {
+		Vector3	StartPlane;
+		Vector3	EdgePlane[NUM_EDGES];
+	};
+	struct LineSegmentIntersection  {
+		unsigned int	PointCount;
+		unsigned int	NextSegmentID;
+		Vector3			Direction;
+		Vector3			Point;
+		float				TexV;
+		Vector4			RGBA;
+		bool				Fold;
+		bool				Parallel;
+	};
+
+	// Vector3 with the member negation (operator-() const) of the original vector3.h: the inlined
+	// member form schedules differently from the free unary minus this repo's Vector3.h declares.
+	struct SLVec3 : public Vector3
+	{
+		__forceinline Vector3 Neg() const { return(Vector3(-X,-Y,-Z)); }
+	};
+
+	// Matrix4x4 with the constructor forms of the original matrix4.h (out-of-line copy, identity flag and
+	// four-row Init): Render's identity, saved view and transposes expand through them.
+	struct SLMatrix4 : public Matrix4x4
+	{
+		SLMatrix4(void) {};
+		SLMatrix4(const SLMatrix4 &m);
+		__forceinline explicit SLMatrix4(bool identity);
+		__forceinline void Init(const Vector4 &r0, const Vector4 &r1, const Vector4 &r2, const Vector4 &r3);
+		__forceinline explicit SLMatrix4(const Vector4 &r0, const Vector4 &r1, const Vector4 &r2, const Vector4 &r3);
+		__forceinline SLMatrix4 Transpose() const
+		{
+			return SLMatrix4(
+				Vector4(Row[0][0], Row[1][0], Row[2][0], Row[3][0]),
+				Vector4(Row[0][1], Row[1][1], Row[2][1], Row[3][1]),
+				Vector4(Row[0][2], Row[1][2], Row[2][2], Row[3][2]),
+				Vector4(Row[0][3], Row[1][3], Row[2][3], Row[3][3]));
+		}
+	};
+
 	VertexFormatXYZDUV1 *getVertexBuffer(unsigned int number);
 	void subdivision_util(unsigned int point_cnt, const Vector3 *xformed_pts, const float *base_tex_v, unsigned int *p_sub_point_cnt,
 		Vector3 *xformed_subdiv_pts, float *subdiv_tex_v, Vector4 *base_diffuse, Vector4 *subdiv_diffuse);
@@ -134,6 +184,28 @@ private:
 	unsigned int m_vertexBufferSize;		// +0x48 cleared by the constructor 0x00191140
 	VertexFormatXYZDUV1 *m_vertexBuffer;	// +0x4C freed by the destructor 0x001911C0
 };
+
+__forceinline SegLineRendererClass::SLMatrix4::SLMatrix4(bool identity)
+{
+	if (identity) {
+		Make_Identity();
+	}
+}
+
+__forceinline SegLineRendererClass::SLMatrix4::SLMatrix4(const SLMatrix4 &m)
+{
+	Row[0] = m.Row[0]; Row[1] = m.Row[1]; Row[2] = m.Row[2]; Row[3] = m.Row[3];
+}
+
+__forceinline SegLineRendererClass::SLMatrix4::SLMatrix4(const Vector4 &r0, const Vector4 &r1, const Vector4 &r2, const Vector4 &r3)
+{
+	Init(r0, r1, r2, r3);
+}
+
+__forceinline void SegLineRendererClass::SLMatrix4::Init(const Vector4 &r0, const Vector4 &r1, const Vector4 &r2, const Vector4 &r3)
+{
+	Row[0] = r0; Row[1] = r1; Row[2] = r2; Row[3] = r3;
+}
 // SIZE 0x50
 typedef char SegLineRendererClassSize[(sizeof(SegLineRendererClass) == 0x50) ? 1 : -1];
 
