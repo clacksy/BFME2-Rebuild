@@ -928,7 +928,7 @@ Vector4 * rgbas
 		{
 			DynamicVBAccessClass::WriteLockClass Lock(&Verts);
 			unsigned int i;
-			unsigned char *vb = Lock.Get_Vertex_Bytes();
+			unsigned char *vb = (unsigned char *)Lock.Get_Formatted_Vertex_Array();
 			const FVFInfoClass &fvfinfo = Verts.FVF_Info();
 
 			const unsigned int verticesOffset = fvfinfo.Get_Location_Offset();
@@ -937,12 +937,12 @@ Vector4 * rgbas
 			const unsigned vbSize = fvfinfo.Get_FVF_Size();
 
 			for (i = 0; i < vnum; i++) {
-				Vector3 *vertex = static_cast<Vector3 *>(static_cast<void *>(vb + verticesOffset));
+				Vector3 *vertex = reinterpret_cast<Vector3 *>(vb + verticesOffset);
 				vertex->X = vArray[i].x;
 				vertex->Y = vArray[i].y;
 				vertex->Z = vArray[i].z;
-				*static_cast<unsigned int *>(static_cast<void *>(vb + diffuseOffset)) = vArray[i].diffuse;
-				Vector2 *texture = static_cast<Vector2 *>(static_cast<void *>(vb + textureOffset));
+				*reinterpret_cast<unsigned int *>(vb + diffuseOffset) = vArray[i].diffuse;
+				Vector2 *texture = reinterpret_cast<Vector2 *>(vb + textureOffset);
 				texture->X = vArray[i].u1;
 				texture->Y = vArray[i].v1;
 				vb += vbSize;
