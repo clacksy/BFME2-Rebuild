@@ -303,7 +303,7 @@ SegLineRendererClass::SegLineRendererClass(const SegLineRendererClass &that) :
 
 
 // Zero Hour's vector3.h.
-static __forceinline bool Equal_Within_Epsilon(const Vector3 &a, const Vector3 &b, float epsilon)
+static inline bool Equal_Within_Epsilon(const Vector3 &a, const Vector3 &b, float epsilon)
 {
 	return ((WWMath::Fabs(a.X - b.X) < epsilon) &&
 			(WWMath::Fabs(a.Y - b.Y) < epsilon) &&
@@ -320,11 +320,6 @@ static __forceinline void SL_Cross_Product(const Vector3 &a, const Vector3 &b, V
 	set_result->Z = (a.X * b.Y - a.Y * b.X);
 }
 
-static __forceinline float SL_Dot_Product(const Vector3 &a, const Vector3 &b)
-{
-	return a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-}
-
 static __forceinline Vector3 Scaled(const Vector3 &a, float k)
 {
 	return Vector3((a.X * k), (a.Y * k), (a.Z * k));
@@ -336,19 +331,19 @@ static __forceinline Vector3 Scaled(const Vector3 &a, float k)
 // Scales v in place, Z first, the order an operator* temporary builds its components in.
 static inline void Scale_Z_First(Vector3 &vec, float k) { vec.Z *= k; vec.Y *= k; vec.X *= k; }
 
-static __forceinline void SL_Set_Cull_Mode(unsigned long &bits, ShaderClass::CullModeType x)
+static inline void SL_Set_Cull_Mode(unsigned long &bits, ShaderClass::CullModeType x)
 {
 	bits &= ~ShaderClass::MASK_CULLMODE;
 	bits |= (x << ShaderClass::SHIFT_CULLMODE);
 }
 
-static __forceinline void SL_Set_Primary_Gradient(unsigned long &bits, ShaderClass::PriGradientType x)
+static inline void SL_Set_Primary_Gradient(unsigned long &bits, ShaderClass::PriGradientType x)
 {
 	bits &= ~ShaderClass::MASK_PRIGRADIENT;
 	bits |= (x << ShaderClass::SHIFT_PRIGRADIENT);
 }
 
-static __forceinline void SL_Set_Texturing(unsigned long &bits, ShaderClass::TexturingType x)
+static inline void SL_Set_Texturing(unsigned long &bits, ShaderClass::TexturingType x)
 {
 	bits &= ~ShaderClass::MASK_TEXTURING;
 	bits |= (x << ShaderClass::SHIFT_TEXTURING);
@@ -454,7 +449,7 @@ Vector4 * rgbas
 			Vector3 &segdir = segment[sidx].StartPlane;
 			segdir = next_point - curr_point;
 			segdir.Normalize();
-			Vector3 nearest = curr_point + Scaled(segdir, -SL_Dot_Product(segdir, curr_point));
+			Vector3 nearest = curr_point + Scaled(segdir, -Vector3::Dot_Product(segdir, curr_point));
 			Vector3 offset;
 			SL_Cross_Product(segdir, nearest, &offset);
 			offset.Normalize();
@@ -475,7 +470,7 @@ Vector4 * rgbas
 				Vector3 curr_plane;
 				SL_Cross_Product(curr_point, next_point, &curr_plane);
 				curr_plane.Normalize();
-				if (SL_Dot_Product(prev_plane, curr_plane) < 0.0f) {
+				if (Vector3::Dot_Product(prev_plane, curr_plane) < 0.0f) {
 					switch_edges = !switch_edges;
 					intersection[sidx][TOP_EDGE].Fold = true;
 					intersection[sidx][BOTTOM_EDGE].Fold = true;
@@ -528,10 +523,10 @@ Vector4 * rgbas
 		Vector3 bottom;
 		Vector3 &first_point = points[0];
 		Vector3 *first_plane = &(segment[1].EdgePlane[0]);
-		top = first_point - Scaled(first_plane[TOP_EDGE], SL_Dot_Product(first_plane[TOP_EDGE], first_point));
+		top = first_point - Scaled(first_plane[TOP_EDGE], Vector3::Dot_Product(first_plane[TOP_EDGE], first_point));
 		top.Normalize();
 		intersection[1][TOP_EDGE].Direction = top;
-		bottom = first_point - Scaled(first_plane[BOTTOM_EDGE], SL_Dot_Product(first_plane[BOTTOM_EDGE], first_point));
+		bottom = first_point - Scaled(first_plane[BOTTOM_EDGE], Vector3::Dot_Product(first_plane[BOTTOM_EDGE], first_point));
 		bottom.Normalize();
 		intersection[1][BOTTOM_EDGE].Direction = bottom;
 		Vector3 segdir = points[1] - points[0];
@@ -539,7 +534,7 @@ Vector4 * rgbas
 		Vector3 start_pl;
 		SL_Cross_Product(top, bottom, &start_pl);
 		start_pl.Normalize();
-		float dp = SL_Dot_Product(segdir, start_pl);
+		float dp = Vector3::Dot_Product(segdir, start_pl);
 		if (dp > 0.0f) {
 			segment[0].StartPlane = segment[0].EdgePlane[TOP_EDGE] = segment[0].EdgePlane[BOTTOM_EDGE] = start_pl;
 		} else {
@@ -563,17 +558,17 @@ Vector4 * rgbas
 		intersection[last_isec][BOTTOM_EDGE].Parallel = false;
 		Vector3 &last_point = points[point_cnt - 1];
 		Vector3 *last_plane = &(segment[numsegs].EdgePlane[0]);
-		top = last_point - Scaled(last_plane[TOP_EDGE], SL_Dot_Product(last_plane[TOP_EDGE], last_point));
+		top = last_point - Scaled(last_plane[TOP_EDGE], Vector3::Dot_Product(last_plane[TOP_EDGE], last_point));
 		top.Normalize();
 		intersection[last_isec][TOP_EDGE].Direction = top;
-		bottom = last_point - Scaled(last_plane[BOTTOM_EDGE], SL_Dot_Product(last_plane[BOTTOM_EDGE], last_point));
+		bottom = last_point - Scaled(last_plane[BOTTOM_EDGE], Vector3::Dot_Product(last_plane[BOTTOM_EDGE], last_point));
 		bottom.Normalize();
 		intersection[last_isec][BOTTOM_EDGE].Direction = bottom;
 		segdir = points[point_cnt - 1] - points[point_cnt - 2];
 		segdir.Normalize();
 		SL_Cross_Product(top, bottom, &start_pl);
 		start_pl.Normalize();
-		dp = SL_Dot_Product(segdir, start_pl);
+		dp = Vector3::Dot_Product(segdir, start_pl);
 		if (dp > 0.0f) {
 			segment[numsegs + 1].StartPlane = segment[numsegs + 1].EdgePlane[TOP_EDGE] =
 			segment[numsegs + 1].EdgePlane[BOTTOM_EDGE] = start_pl;
@@ -597,12 +592,12 @@ Vector4 * rgbas
 			intersection[iidx][BOTTOM_EDGE].Point = midpoint;
 			intersection[iidx][BOTTOM_EDGE].TexV = mid_tex_v;
 			intersection[iidx][BOTTOM_EDGE].RGBA = mid_diffuse;
-			vdp = SL_Dot_Product(segment[iidx - 1].EdgePlane[TOP_EDGE], segment[iidx].EdgePlane[TOP_EDGE]);
+			vdp = Vector3::Dot_Product(segment[iidx - 1].EdgePlane[TOP_EDGE], segment[iidx].EdgePlane[TOP_EDGE]);
 			if (fabs(vdp) < parallel_factor) {
 				SL_Cross_Product(segment[iidx - 1].EdgePlane[TOP_EDGE], segment[iidx].EdgePlane[TOP_EDGE],
 				&(intersection[iidx][TOP_EDGE].Direction));
 				intersection[iidx][TOP_EDGE].Direction.Normalize();
-				if (SL_Dot_Product(intersection[iidx][TOP_EDGE].Direction, midpoint) < 0.0f) {
+				if (Vector3::Dot_Product(intersection[iidx][TOP_EDGE].Direction, midpoint) < 0.0f) {
 					intersection[iidx][TOP_EDGE].Direction = static_cast<const SLVec3 &>(intersection[iidx][TOP_EDGE].Direction).Neg();
 				}
 				intersection[iidx][TOP_EDGE].Parallel = false;
@@ -614,16 +609,16 @@ Vector4 * rgbas
 					pl = segment[iidx - 1].EdgePlane[TOP_EDGE] - segment[iidx].EdgePlane[TOP_EDGE];
 				}
 				pl.Normalize();
-				intersection[iidx][TOP_EDGE].Direction = midpoint - Scaled(pl, SL_Dot_Product(pl, midpoint));
+				intersection[iidx][TOP_EDGE].Direction = midpoint - Scaled(pl, Vector3::Dot_Product(pl, midpoint));
 				intersection[iidx][TOP_EDGE].Direction.Normalize();
 				intersection[iidx][TOP_EDGE].Parallel = true;
 			}
-			vdp = SL_Dot_Product(segment[iidx - 1].EdgePlane[BOTTOM_EDGE], segment[iidx].EdgePlane[BOTTOM_EDGE]);
+			vdp = Vector3::Dot_Product(segment[iidx - 1].EdgePlane[BOTTOM_EDGE], segment[iidx].EdgePlane[BOTTOM_EDGE]);
 			if (fabs(vdp) < parallel_factor) {
 				SL_Cross_Product(segment[iidx - 1].EdgePlane[BOTTOM_EDGE], segment[iidx].EdgePlane[BOTTOM_EDGE],
 				&(intersection[iidx][BOTTOM_EDGE].Direction));
 				intersection[iidx][BOTTOM_EDGE].Direction.Normalize();
-				if (SL_Dot_Product(intersection[iidx][BOTTOM_EDGE].Direction, midpoint) < 0.0f) {
+				if (Vector3::Dot_Product(intersection[iidx][BOTTOM_EDGE].Direction, midpoint) < 0.0f) {
 					intersection[iidx][BOTTOM_EDGE].Direction = static_cast<const SLVec3 &>(intersection[iidx][BOTTOM_EDGE].Direction).Neg();
 				}
 				intersection[iidx][BOTTOM_EDGE].Parallel = false;
@@ -635,13 +630,13 @@ Vector4 * rgbas
 					pl = segment[iidx - 1].EdgePlane[BOTTOM_EDGE] - segment[iidx].EdgePlane[BOTTOM_EDGE];
 				}
 				pl.Normalize();
-				intersection[iidx][BOTTOM_EDGE].Direction = midpoint - Scaled(pl, SL_Dot_Product(pl, midpoint));
+				intersection[iidx][BOTTOM_EDGE].Direction = midpoint - Scaled(pl, Vector3::Dot_Product(pl, midpoint));
 				intersection[iidx][BOTTOM_EDGE].Direction.Normalize();
 				intersection[iidx][BOTTOM_EDGE].Parallel = true;
 			}
 			SL_Cross_Product(intersection[iidx][TOP_EDGE].Direction, intersection[iidx][BOTTOM_EDGE].Direction, &start_pl);
 			start_pl.Normalize();
-			dp = SL_Dot_Product(segment[iidx].StartPlane, start_pl);
+			dp = Vector3::Dot_Product(segment[iidx].StartPlane, start_pl);
 			if (dp > 0.0f) {
 				segment[iidx].StartPlane = start_pl;
 			} else {
@@ -667,11 +662,11 @@ Vector4 * rgbas
 						LineSegment *curr_seg = &(segment[curr_int->NextSegmentID]);
 						LineSegment *prev_seg = &(segment[prev_int->NextSegmentID]);
 						while	(	(!next_int->Fold &&
-						(SL_Dot_Product(curr_int->Direction, next_seg->StartPlane) > 0.0f) &&
-						(SL_Dot_Product(curr_int->Direction, next_seg->EdgePlane[edge]) > 0.0f )) ||
+						(Vector3::Dot_Product(curr_int->Direction, next_seg->StartPlane) > 0.0f) &&
+						(Vector3::Dot_Product(curr_int->Direction, next_seg->EdgePlane[edge]) > 0.0f )) ||
 						(!curr_int->Fold &&
-						(SL_Dot_Product(next_int->Direction, static_cast<const SLVec3 &>(curr_seg->StartPlane).Neg()) > 0.0f) &&
-						(SL_Dot_Product(next_int->Direction, prev_seg->EdgePlane[edge]) > 0.0f )) ) {
+						(Vector3::Dot_Product(next_int->Direction, static_cast<const SLVec3 &>(curr_seg->StartPlane).Neg()) > 0.0f) &&
+						(Vector3::Dot_Product(next_int->Direction, prev_seg->EdgePlane[edge]) > 0.0f )) ) {
 							unsigned int new_count = curr_int->PointCount + next_int->PointCount;
 							float oo_new_count = 1.0f / (float)new_count;
 							float curr_factor = oo_new_count * (float)curr_int->PointCount;
@@ -682,11 +677,11 @@ Vector4 * rgbas
 							Vector4 new_diffuse = curr_int->RGBA * curr_factor + next_int->RGBA * next_factor;
 							bool new_parallel;
 							Vector3 new_direction;
-							vdp = SL_Dot_Product(prev_seg->EdgePlane[edge], next_seg->EdgePlane[edge]);
+							vdp = Vector3::Dot_Product(prev_seg->EdgePlane[edge], next_seg->EdgePlane[edge]);
 							if (fabs(vdp) < parallel_factor) {
 								SL_Cross_Product(prev_seg->EdgePlane[edge], next_seg->EdgePlane[edge], &new_direction);
 								new_direction.Normalize();
-								if (SL_Dot_Product(new_direction, new_point) < 0.0f) {
+								if (Vector3::Dot_Product(new_direction, new_point) < 0.0f) {
 									new_direction = static_cast<const SLVec3 &>(new_direction).Neg();
 								}
 								new_parallel = false;
@@ -701,7 +696,7 @@ Vector4 * rgbas
 								if (curr_int->Parallel) {
 									// BFME2 fixes the ancestor source: project the existing intersection direction.
 									// Retail reads curr_int->Direction here, not this local.
-									new_direction = curr_int->Direction - Scaled(pl, SL_Dot_Product(pl, curr_int->Direction));
+									new_direction = curr_int->Direction - Scaled(pl, Vector3::Dot_Product(pl, curr_int->Direction));
 									new_direction.Normalize();
 								} else {
 									SL_Cross_Product(curr_seg->EdgePlane[edge], pl, &new_direction);
@@ -713,10 +708,10 @@ Vector4 * rgbas
 								float abort_dist = radius * MergeAbortFactor;
 								float abort_dist2 = abort_dist * abort_dist;
 								Vector3 diff_curr = curr_int->Point -
-								Scaled(new_direction, SL_Dot_Product(curr_int->Point, new_direction));
+								Scaled(new_direction, Vector3::Dot_Product(curr_int->Point, new_direction));
 								if (diff_curr.Length2() > abort_dist2) break;
 								Vector3 next_curr = next_int->Point -
-								Scaled(new_direction, SL_Dot_Product(next_int->Point, new_direction));
+								Scaled(new_direction, Vector3::Dot_Product(next_int->Point, new_direction));
 								if (next_curr.Length2() > abort_dist2) break;
 							}
 							merged = true;
@@ -774,9 +769,9 @@ Vector4 * rgbas
 		unsigned int vidx = 0;
 		unsigned int tidx = 0;
 		Vector3 &top_dir = intersection[1][TOP_EDGE].Direction;
-		top = Scaled(top_dir, SL_Dot_Product(points[0], top_dir));
+		top = Scaled(top_dir, Vector3::Dot_Product(points[0], top_dir));
 		bottom = intersection[1][BOTTOM_EDGE].Direction;
-		Scale_Z_First(bottom, SL_Dot_Product(points[0], bottom));
+		Scale_Z_First(bottom, Vector3::Dot_Product(points[0], bottom));
 		vArray[vidx].x = top.X;
 		vArray[vidx].y = top.Y;
 		vArray[vidx].z = top.Z;
@@ -820,9 +815,9 @@ Vector4 * rgbas
 				residual_bottom_points = intersection[bottom_int_idx][BOTTOM_EDGE].PointCount;
 				pidx++;
 				Vector3 &top_dir = intersection[top_int_idx][TOP_EDGE].Direction;
-				top = Scaled(top_dir, SL_Dot_Product(points[pidx], top_dir));
+				top = Scaled(top_dir, Vector3::Dot_Product(points[pidx], top_dir));
 				Vector3 &bottom_dir = intersection[bottom_int_idx][BOTTOM_EDGE].Direction;
-				bottom = Scaled(bottom_dir, SL_Dot_Product(points[pidx], bottom_dir));
+				bottom = Scaled(bottom_dir, Vector3::Dot_Product(points[pidx], bottom_dir));
 				// Retail expands paired vertices using the end width here.
 				if (EndWidth > 0.0f) {
 					Vector3 delta = top - bottom;
@@ -856,7 +851,7 @@ Vector4 * rgbas
 					residual_bottom_points = intersection[bottom_int_idx][BOTTOM_EDGE].PointCount;
 					pidx++;
 					Vector3 &bottom_dir = intersection[bottom_int_idx][BOTTOM_EDGE].Direction;
-					bottom = Scaled(bottom_dir, SL_Dot_Product(points[pidx], bottom_dir));
+					bottom = Scaled(bottom_dir, Vector3::Dot_Product(points[pidx], bottom_dir));
 					vArray[vidx].x = bottom.X;
 					vArray[vidx].y = bottom.Y;
 					vArray[vidx].z = bottom.Z;
@@ -875,7 +870,7 @@ Vector4 * rgbas
 					residual_top_points = intersection[top_int_idx][TOP_EDGE].PointCount;
 					pidx++;
 					Vector3 &top_dir = intersection[top_int_idx][TOP_EDGE].Direction;
-					top = Scaled(top_dir, SL_Dot_Product(points[pidx], top_dir));
+					top = Scaled(top_dir, Vector3::Dot_Product(points[pidx], top_dir));
 					vArray[vidx].x = top.X;
 					vArray[vidx].y = top.Y;
 					vArray[vidx].z = top.Z;
