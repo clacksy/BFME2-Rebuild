@@ -1,5 +1,7 @@
 // cl: /O1
+// Portions derived from Command & Conquer Generals and Command & Conquer Generals Zero Hour, (c) Electronic Arts Inc., GPL-3.0-or-later; see LICENSE and NOTICE.
 #include "GameClient/W3DPropBuffer.h"
+#include "Common/Geometry.h"
 #include "Common/GlobalData.h"
 #include "WW3D2/RenderObjClass.h"
 #include "WWMath/Matrix3D.h"
@@ -69,4 +71,26 @@ const char *W3DPropBuffer::GetSnapshotName() const
 // FUNCTION: BFME2 0x000EF137 size=29 name=?rva000EF137@Rva000EF137@@QAEXABVRva000E3A8D@@@Z evidence=?:placeholder tier=B hypothesis:Z
 
 // FUNCTION: BFME2 0x000EF154 size=278 name=?removePropsForConstruction@W3DPropBuffer@@QAEXPBVCoord3D@@ABVGeometryInfo@@M@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=B hypothesis:Z
-
+void W3DPropBuffer::removePropsForConstruction(const Coord3D *pos, const GeometryInfo &geom, Real angle)
+{
+	Int i;
+	for (i = 0; i < m_numProps; i++) {
+		if (m_props[i].m_robj == NULL) {
+			continue;
+		}
+		Real radius = m_props[i].bounds.Radius;
+		GeometryInfo info(GEOMETRY_CYLINDER, false, 5 * radius, 2 * radius, 2 * radius);
+		if (geom.CollidesWith(*pos, angle, info, m_props[i].location, 0.0f)) {
+			// Remove the prop that would be under the construction.
+			m_props[i].location.set(0, 0, 0);
+			m_props[i].propType = -1;
+			if (m_props[i].m_robj) {
+				m_props[i].m_robj->Release_Ref();
+				m_props[i].m_robj = NULL;
+			}
+			m_props[i].bounds.Center.Set(0, 0, 0);
+			m_props[i].bounds.Radius = 1;
+			m_anythingChanged = true;
+		}
+	}
+}
