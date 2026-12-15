@@ -9,10 +9,21 @@
 struct TriangleSide
 {
 	TriangleSide(const Vector3 &l1, const Vector3 &l2);
+	TriangleSide() {}
 	bool operator==(const TriangleSide &s);
 
 	Vector3 loc1;
 	Vector3 loc2;
+};
+
+// The endpoint vertex indices and owning polygon the N-patch side hash records for one mesh edge.
+struct SideIndexInfo
+{
+	SideIndexInfo() : vidx1(0), vidx2(0), polygon_index(0) {}
+
+	unsigned short vidx1;
+	unsigned short vidx2;
+	unsigned polygon_index;
 };
 
 #endif
