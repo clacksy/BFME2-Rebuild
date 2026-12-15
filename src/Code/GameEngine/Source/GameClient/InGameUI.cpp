@@ -2030,6 +2030,84 @@ void InGameUI::preDraw( void )
 // FUNCTION: BFME2 0x002A3805 size=259 name=?selectDrawable@InGameUI@@UAEXPAVDrawable@@@Z evidence=N:ledger tier=A
 
 // FUNCTION: BFME2 0x002A395C size=414 name=?canSelectedObjectsDoSpecialPower@InGameUI@@QBE_NPBVCommandButton@@PBVObject@@PBVCoord3D@@W4SelectionRules@1@IPAV3@@Z evidence=X:retail PE exports class Coord3D: ??0Matrix4D@@QAE@ABVCoord3D@@@Z tier=A
+bool InGameUI::canSelectedObjectsDoSpecialPower(const CommandButton *command, const Object *objectToInteractWith, const Coord3D *position, SelectionRules rule, UnsignedInt commandOptions, Object *ignoreSelObj) const
+{
+	const SpecialPowerTemplate *spTemplate = command->getSpecialPowerTemplate();
+
+	bool doAtPosition = (command->getOptions() & 0x20) != 0;
+	bool doAtObject = (command->getOptions() & 0x7) != 0;
+
+	if (doAtObject && !objectToInteractWith && !doAtPosition)
+		return false;
+	if (doAtPosition && !position && !doAtObject)
+		return false;
+
+	bool result;
+	Drawable *ignoreSelDraw = ignoreSelObj ? ignoreSelObj->getDrawable() : 0;
+
+	DrawableList tmpList;
+	// Retain the end sentinel across the insertion so the size walk starts there.
+	DrawableList::iterator tmpEnd = tmpList.end();
+	if (ignoreSelDraw)
+		tmpList.push_back(ignoreSelDraw);
+
+	unsigned int selectedCount = _STL::distance(DrawableList::iterator(static_cast<_STL::_List_node<Drawable *> *>(tmpEnd._M_node->_M_next)), tmpEnd);
+	const _STL::list<Drawable *> *selected = (selectedCount > 0) ? &tmpList : TheInGameUI->getAllSelectedDrawables();
+
+	Int count = 0;
+	Int qualify = 0;
+
+	for (_STL::list<Drawable *>::const_iterator it = selected->begin(); it != selected->end(); ++it)
+	{
+		Drawable *other = *it;
+		count++;
+
+		if (!doAtObject && !doAtPosition)
+		{
+			if (TheActionManager->canDoSpecialPower(other->getObject(), spTemplate, CMD_FROM_PLAYER, commandOptions, true))
+			{
+				if (rule == SELECTION_ANY)
+				{
+					result = true;
+					goto done;
+				}
+				qualify++;
+			}
+		}
+		else
+		{
+			if (doAtObject && objectToInteractWith)
+			{
+				if (TheActionManager->canDoSpecialPowerAtObject(other->getObject(), objectToInteractWith, CMD_FROM_PLAYER, spTemplate, commandOptions, true))
+				{
+					if (rule == SELECTION_ANY)
+					{
+						result = true;
+						goto done;
+					}
+					qualify++;
+				}
+			}
+			if (doAtPosition && position)
+			{
+				if (TheActionManager->canDoSpecialPowerAtLocation(other->getObject(), position, CMD_FROM_PLAYER, spTemplate, objectToInteractWith, commandOptions, true))
+				{
+					if (rule == SELECTION_ANY)
+					{
+						result = true;
+						goto done;
+					}
+					qualify++;
+				}
+			}
+		}
+	}
+	result = false;
+	if (rule == SELECTION_ALL && count > 0 && qualify == count)
+		result = true;
+done:
+	return result;
+}
 
 // FUNCTION: BFME2 0x002A3AFA size=670 name=?selectMatchingAcrossRegion@InGameUI@@UAEHPAUIRegion2D@@@Z evidence=N:ledger tier=A
 
