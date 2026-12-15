@@ -12,6 +12,7 @@
 #include "WWMath/Vector3.h"
 #include "WWMath/TriClass.h"
 #include "WWMath/LineSegClass.h"
+#include "WWMath/wwmath.h"
 #include "WWMath/CollisionMath.h"
 #include "WWMath/AABoxClass.h"
 #include "WW3D2/RayCollisionTestClass.h"
@@ -367,7 +368,57 @@ void W3DTerrainBackground::setFlip(WorldHeightMap *htMap, Real threshold)
 	setFlipRecursive(0, 0, m_width, threshold);
 }
 
+inline Real Min(Real a, Real b) { return a < b ? a : b; }
+inline Real Max(Real a, Real b) { return a > b ? a : b; }
+
 // FUNCTION: BFME2 0x0011319A size=511 name=?getTriangleIntersection@W3DTerrainBackground@@QAEXPAVVector3@@HHHHABV2@11@Z evidence=N:ledger tier=B hypothesis:K
+void W3DTerrainBackground::getTriangleIntersection(Vector3 *out, Int x, Int y, Int width, Int height,
+	const Vector3 &p0, const Vector3 &p1, const Vector3 &p2)
+{
+	Int maxX = m_map->m_width - 1;
+	Int maxY = m_map->m_height - 1;
+	Real minZ = Min(p2.Z, Min(p0.Z, p1.Z));
+	Real maxZ = Max(p2.Z, Max(p0.Z, p1.Z));
+
+	Vector3 start;
+	Vector3 end;
+	for (Int i = 0; i <= width; i++) {
+		Int j = 0;
+		if (j <= height) {
+			start.Z = maxZ + 1.0f;
+			Int column = x + i;
+			end.Z = minZ - 1.0f;
+			do {
+				Int cellX = column;
+				if (cellX >= maxX)
+					cellX = maxX;
+				Int cellY = y + j;
+				if (cellY >= maxY)
+					cellY = maxY;
+				Int idx = (m_width + 1) * cellY + cellX;
+
+				CastResultStruct result;
+				Real border = m_map->m_borderSize * 10.0f;
+				Real xPos = (m_xOrigin + cellX) * 10.0f - border;
+				Real yPos = (m_yOrigin + cellY) * 10.0f - border;
+				start.X = xPos;
+				start.Y = yPos;
+				end.X = xPos;
+				end.Y = yPos;
+				LineSegClass ray(start, end);
+				result.ComputeContactPoint = true;
+				RayCollisionTestClass raytest(ray, &result, 2, false, false);
+				if (castTriangle(raytest, p0, p1, p2)) {
+					Real intersectionHeight = raytest.Result->ContactPoint.Z;
+					if (m_mode == 2)
+						out[idx].Y = intersectionHeight;
+					else if (m_mode == 1)
+						out[idx].X = intersectionHeight;
+				}
+			} while (++j <= height);
+		}
+	}
+}
 
 // FUNCTION: BFME2 0x00113399 size=2158 name=?rva00113399@W3DTerrainBackground@@QAEXPAGPAXHHHH0AAH@Z evidence=?:placeholder tier=B hypothesis:K
 
